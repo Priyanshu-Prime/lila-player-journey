@@ -1,0 +1,5 @@
+.legend { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--s3); align-items: center; font-size: var(--fs-12); color: var(--text-2); }
+.legend canvas { width: 24px; height: 12px; }
+/* rows are wrapped for keys; subgrid keeps the swatch and label columns aligned with the lines above */
+.legend-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+@media (max-width: 860px) { .legend { display: none; } }
