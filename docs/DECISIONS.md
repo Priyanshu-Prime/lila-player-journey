@@ -19,3 +19,6 @@ One line per non-obvious decision: decision | alternatives | why.
 - Commit `web/public/` (the app's copy) and gitignore `data/processed/` | commit both | identical files twice; `npm run data` rebuilds both
 - Kill/Killed rows get kind `unpaired` and are left out of the heatmaps | count them as PvP | all 3 pairs are self-paired (DATA_AUDIT #5)
 - One player's file split across two day folders is merged into one actor | treat as two players | same user, same match, same name; the audit originally miscounted it as a missing file
+- Plain CSS with one `tokens.css` + per-component CSS files; no Tailwind/shadcn | Tailwind + shadcn/ui | the approved mock is hand-written CSS on tokens; porting it 1:1 keeps the look exact, adds no dependencies, and Priyanshu can read every rule
+- Foundation first (types, DataRepository, CoordinateMapper, MapLayer registry, store slices, MapCanvas input), then features built in parallel with one owner per file | let agents scaffold freely | shared contracts up front mean parallel branches merge without conflicts
+- Zoom commands reach the canvas through a DOM CustomEvent on the stage | put the mapper in the store | the mapper is mutable view state owned by the canvas; keeping it out of the store avoids re-rendering React on every wheel tick

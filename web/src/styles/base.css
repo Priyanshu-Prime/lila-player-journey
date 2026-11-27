@@ -1,0 +1,31 @@
+/* Global element styles and shared utility classes. Component styles live next to each component. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--text); font: 400 var(--fs-13)/1.45 var(--ui);
+  padding-inline: max(var(--s4), env(safe-area-inset-left, 0px)) max(var(--s4), env(safe-area-inset-right, 0px)); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.label { font: 600 var(--fs-11)/1 var(--hud); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.note { font-size: var(--fs-12); color: var(--text-3); line-height: 1.5; }
+.panelf { background: var(--overlay); border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s3); }
+.btn { display: inline-flex; align-items: center; gap: var(--s2); border: 1px solid var(--line-2); background: var(--panel);
+  border-radius: var(--r1); padding: 6px var(--s3); color: var(--text); }
+.btn:hover { border-color: var(--text-3); }
+.btn.primary { border-color: var(--accent); color: var(--accent); }
+.seg { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r1); padding: 2px; }
+.seg button { border: 0; background: none; padding: 6px var(--s3); border-radius: 3px; color: var(--text-2); display: flex; gap: var(--s2); align-items: baseline; }
+.seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.seg button .num { font-size: var(--fs-11); color: var(--text-3); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.chip { border: 1px solid var(--line-2); background: none; border-radius: var(--r1); padding: var(--s1) var(--s2); color: var(--text-2); font-size: var(--fs-12); }
+.chip[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: var(--text); }
+.chip small { color: var(--text-3); margin-left: var(--s1); }
+.skeleton { background: linear-gradient(90deg, var(--panel) 0%, var(--panel-2) 50%, var(--panel) 100%); background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite; border-radius: var(--r1); }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

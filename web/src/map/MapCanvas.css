@@ -1,0 +1,11 @@
+.mapcanvas { position: absolute; inset: 0; }
+.mapcanvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.mapcanvas.zoomed canvas { cursor: grab; }
+.mapcanvas.panning canvas { cursor: grabbing; }
+.mapcanvas.zoning canvas { cursor: crosshair; }
+.zoomctl { position: absolute; right: var(--s4); bottom: var(--s4); display: flex; flex-direction: column; align-items: stretch;
+  background: var(--overlay); border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; z-index: 2; }
+.zoomctl button { border: 0; background: none; color: var(--text-2); width: 36px; height: 32px; display: grid; place-items: center; }
+.zoomctl button:hover { color: var(--text); background: var(--panel-2); }
+.zoomctl button + button, .zoomctl span + button { border-top: 1px solid var(--line); }
+.zoomctl span { font-size: 10px; color: var(--text-3); text-align: center; padding: var(--s1) 0; border-top: 1px solid var(--line); }

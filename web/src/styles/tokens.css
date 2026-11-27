@@ -1,0 +1,22 @@
+/* The ONLY source of colours, type, spacing and radii (docs/DESIGN.md). Components use these variables, never raw hex. */
+:root {
+  color-scheme: dark;
+  /* surfaces and text */
+  --bg: #0B0F12; --panel: #11171C; --panel-2: #172027; --line: #24303A; --line-2: #2E3C47;
+  --text: #E6EAEC; --text-2: #9AA6AE; --text-3: #66737C;
+  --accent: #7FD4FF; --accent-dim: rgba(127, 212, 255, .14);
+  --overlay: rgba(11, 15, 18, .88); --halo: rgba(5, 8, 10, .85); --tip-bg: #05080A; --scrim: rgba(5, 8, 10, .45);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, .5);
+  /* data (CVD-validated, see DESIGN.md) */
+  --human: #F4F1E8; --bot: #FF9F43; --loot: #3FD9A0; --death: #FF4F6D; --storm: #A98BFF;
+  /* type */
+  --ui: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --hud: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-15: 15px; --fs-18: 18px; --fs-24: 24px;
+  /* spacing and radius */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+  --r1: 4px; --r2: 8px;
+  /* layout */
+  --rail-w: 288px; --roster-w: 232px; --top-h: 52px; --time-h: 84px;
+}

@@ -1,0 +1,21 @@
+/* App grid. Each component styles its own area in its own CSS file. */
+.app { height: 100%; display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--roster-w);
+  grid-template-rows: var(--top-h) minmax(0, 1fr) var(--time-h);
+  grid-template-areas: "top top top" "filters stage roster" "time time time"; }
+.top { grid-area: top; }
+.filters { grid-area: filters; min-width: 0; min-height: 0; }
+.stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.roster { grid-area: roster; min-width: 0; min-height: 0; }
+.time { grid-area: time; min-width: 0; }
+.tools { position: absolute; right: var(--s4); top: var(--s4); display: flex; flex-direction: column; gap: var(--s2); align-items: flex-end; z-index: 2; }
+
+@media (max-width: 1180px) {
+  .app { grid-template-columns: 248px minmax(0, 1fr) 200px; }
+}
+/* Tablet and phone: stack in the order map, timeline, filters, roster. */
+@media (max-width: 860px) {
+  html, body, #root { height: auto; }
+  .app { display: flex; flex-direction: column; gap: var(--s4); padding-block: var(--s3); }
+  .top { order: 0; } .stage { order: 1; aspect-ratio: 1; } .time { order: 2; } .filters { order: 3; } .roster { order: 4; }
+}
