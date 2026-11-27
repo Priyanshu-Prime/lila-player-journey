@@ -20,9 +20,9 @@ export function useShortcuts(): void {
       if (action === "toggle") { e.preventDefault(); s.togglePlay(); }
       else if (action === "zone") s.setZoning(!s.zoning);
       else if (action === "escape") { if (s.zoning) s.setZoning(false); else if (s.focusId) s.setFocus(null); }
-      else if (action === "home") s.setT(0);
-      else if (action === "end") s.setT(s.match?.duration ?? 0);
-      else if ("seek" in action) { e.preventDefault(); s.step(action.seek); }
+      else if (action === "home") { s.setMode("replay"); s.setT(0); }
+      else if (action === "end") { s.setMode("replay"); s.setT(s.match?.duration ?? 0); }
+      else if ("seek" in action) { e.preventDefault(); s.setMode("replay"); s.step(action.seek); }
       else s.setSpeed(action.speed);
     };
     window.addEventListener("keydown", onKey);

@@ -14,7 +14,7 @@ function EventTick({ event, duration }: { event: MatchEvent; duration: number })
   const setMode = useApp((s) => s.setMode);
   const label = `${fmtClock(event.t)} · ${MARKERS[event.type].label}`;
   return (
-    <button style={{ left: `${(100 * event.t) / duration}%` }} title={label} aria-label={label}
+    <button style={{ left: `${duration ? (100 * event.t) / duration : 0}%` }} title={label} aria-label={label}
       onClick={() => { setT(event.t); setMode("replay"); }}>
       <MarkerSwatch type={event.type} size={10} height={10} scale={0.6} />
     </button>
@@ -31,8 +31,11 @@ export function Timeline() {
   const show = useApp((s) => s.show);
   const { togglePlay, setSpeed, setT, setMode } = useApp.getState();
 
+  const mode = useApp((s) => s.mode);
   const duration = match?.duration ?? 0;
-  const pct = duration ? (100 * t) / duration : 0;
+  // Heat mode shows the whole match, so the HUD and roster read t = duration; keep the playhead in step.
+  const shownT = mode === "heat" ? duration : t;
+  const pct = duration ? (100 * shownT) / duration : 0;
   // Loot is too frequent to tick; the other events are the story of the match.
   const ticks = match?.events.filter((e) => e.type !== "loot" && markers[e.type] && show[e.actor.kind]) ?? [];
 
@@ -47,14 +50,14 @@ export function Timeline() {
         ))}
       </div>
       <div className="track">
-        <div className="ticks">{match && ticks.map((e, i) => <EventTick key={i} event={e} duration={duration} />)}</div>
+        <div className="ticks">{match && ticks.map((e, i) => <EventTick key={`${e.t}-${e.type}-${e.actor.id}-${i}`} event={e} duration={duration} />)}</div>
         <div className="rail"><i style={{ width: `${pct}%` }} /></div>
         <div className="head" style={{ left: `${pct}%` }} />
         <div className="scale num" aria-hidden="true">
           {Array.from({ length: SCALE_LABELS }, (_, i) => <span key={i}>{fmtClock((duration * i) / (SCALE_LABELS - 1))}</span>)}
         </div>
-        <input type="range" min={0} max={duration} step={1} value={Math.round(t)} disabled={!match}
-          aria-label="Match time" aria-valuetext={fmtClock(t)}
+        <input type="range" min={0} max={duration} step={1} value={Math.round(shownT)} disabled={!match}
+          aria-label="Match time" aria-valuetext={fmtClock(shownT)}
           onChange={(e) => { setT(Number(e.target.value)); setMode("replay"); }} />
       </div>
       <div className="keys">
