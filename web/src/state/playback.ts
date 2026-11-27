@@ -1,8 +1,8 @@
 import type { StateCreator } from "zustand";
 import type { AppState } from "./store";
 
-// OWNED BY TASK "playback". Add fields/actions here if needed; keep the existing ones.
 export const SPEEDS = [0.5, 1, 2, 4, 8] as const;
+export const isSpeed = (s: number) => (SPEEDS as readonly number[]).includes(s);
 /** 1x plays 10 game-seconds per real second (positions are sampled every 5 s). */
 export const GAME_SECONDS_PER_SECOND = 10;
 
@@ -25,8 +25,13 @@ export const createPlaybackSlice: StateCreator<AppState, [], [], PlaybackSlice> 
     speed: 2,
     setT: (t) => set({ t: clampT(t) }),
     setPlaying: (playing) => set({ playing }),
-    togglePlay: () => set({ playing: !get().playing }),
-    setSpeed: (speed) => set({ speed }),
+    togglePlay: () => {
+      const { match, playing, t } = get();
+      if (!match) return;                                    // nothing to play
+      // Pressing play on a finished match replays it, like a video player.
+      set({ playing: !playing, t: !playing && t >= match.duration ? 0 : t });
+    },
+    setSpeed: (speed) => { if (isSpeed(speed)) set({ speed }); },
     step: (dt) => set({ t: clampT(get().t + dt) }),
   };
 };
