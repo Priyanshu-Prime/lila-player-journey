@@ -1,0 +1,7 @@
+.hud { position: absolute; left: var(--s4); top: var(--s4); display: flex; gap: var(--s4); align-items: stretch; pointer-events: none; z-index: 2; }
+.hud .cell { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) var(--s3); background: var(--overlay); border: 1px solid var(--line); border-radius: var(--r2); }
+.hud .clock { font-size: var(--fs-24); line-height: 1; letter-spacing: -.02em; }
+.hud .clock small { font-size: var(--fs-13); color: var(--text-3); }
+.hud .stat { display: flex; gap: var(--s3); font-size: var(--fs-13); }
+.hud .stat b { font-family: var(--mono); font-weight: 500; }
+@media (max-width: 1180px) { .hud .clock { font-size: var(--fs-18); } }

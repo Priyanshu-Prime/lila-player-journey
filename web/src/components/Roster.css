@@ -1,0 +1,12 @@
+.roster { border-left: 1px solid var(--line); overflow: auto; padding: var(--s4) 0 var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.roster .rhead { display: flex; justify-content: space-between; padding-right: var(--s4); }
+.roster .note { padding-right: var(--s4); }
+.row-skel { height: 28px; margin-right: var(--s4); border-radius: var(--r1); }
+.actor { display: grid; grid-template-columns: 14px 1fr auto; gap: var(--s2); align-items: center; padding: var(--s2); border-radius: var(--r1); border: 0; background: none; text-align: left; color: var(--text); }
+.actor:hover { background: var(--panel); }
+.actor[aria-pressed="true"] { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent); }
+.actor:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.actor .nm { font-family: var(--mono); font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actor .st { font-size: var(--fs-11); color: var(--text-3); white-space: nowrap; }
+.actor.dead .nm { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--text-3); }
+.actor .flag { grid-column: 2 / 4; font-size: var(--fs-11); color: var(--bot); }
