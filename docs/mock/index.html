@@ -1,0 +1,642 @@
+<title>Recon Design Mock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen tool. Slim filter rail left, map as hero, roster right, transport bar along the bottom (RL replay grammar). */
+:root {
+  color-scheme: dark;
+  --bg: #0B0F12; --panel: #11171C; --panel-2: #172027; --line: #24303A; --line-2: #2E3C47;
+  --text: #E6EAEC; --text-2: #9AA6AE; --text-3: #66737C; --accent: #7FD4FF; --accent-dim: rgba(127,212,255,.14);
+  --human: #F4F1E8; --bot: #FF9F43; --loot: #3FD9A0; --death: #FF4F6D; --storm: #A98BFF;
+  --ui: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --hud: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r1: 4px; --r2: 8px;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--text); font: 400 13px/1.45 var(--ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.label { font: 600 11px/1 var(--hud); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.app { height: 100%; display: grid; grid-template-columns: 288px minmax(0,1fr) 232px; grid-template-rows: 52px minmax(0,1fr) 84px;
+  grid-template-areas: "top top top" "filters stage roster" "time time time"; }
+
+/* top bar */
+.top { grid-area: top; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 264px; }
+.brand b { font: 600 18px/1 var(--hud); letter-spacing: .14em; text-transform: uppercase; }
+.brand span { color: var(--text-3); font-size: 12px; }
+.seg { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r1); padding: 2px; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 3px; color: var(--text-2); display: flex; gap: 8px; align-items: baseline; }
+.seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.seg button .num { font-size: 11px; color: var(--text-3); }
+.top .spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-2); background: var(--panel); border-radius: var(--r1); padding: 6px 12px; color: var(--text); }
+.btn:hover { border-color: var(--text-3); }
+.btn.primary { border-color: var(--accent); color: var(--accent); }
+
+/* filter rail */
+.filters { grid-area: filters; border-right: 1px solid var(--line); overflow: auto; padding: 16px 16px 16px 0; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group > .label { display: flex; justify-content: space-between; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { border: 1px solid var(--line-2); background: none; border-radius: var(--r1); padding: 4px 8px; color: var(--text-2); font-size: 12px; }
+.chip[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: var(--text); }
+.chip small { color: var(--text-3); margin-left: 4px; }
+.toggle { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r1); background: none; border: 0; text-align: left; color: var(--text); }
+.toggle:hover { background: var(--panel); }
+.toggle[aria-pressed="false"] { color: var(--text-3); }
+.toggle[aria-pressed="false"] canvas { opacity: .3; }
+.toggle .num { color: var(--text-2); font-size: 12px; }
+.toggle[aria-pressed="false"] .num { color: var(--text-3); }
+.matches { display: flex; flex-direction: column; }
+.mrow { display: grid; grid-template-columns: 1fr 44px 28px 28px; gap: 8px; align-items: center; padding: 8px; border-radius: var(--r1); border: 0; background: none; text-align: left; color: var(--text-2); }
+.mrow:hover { background: var(--panel); }
+.mrow[aria-current="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+.mrow .id { font-family: var(--mono); font-size: 12px; color: var(--text); }
+.mrow .sub { font-size: 11px; color: var(--text-3); }
+.mrow .num { font-size: 12px; text-align: right; }
+.mhead { display: grid; grid-template-columns: 1fr 44px 28px 28px; gap: 8px; padding: 0 8px; }
+.mhead span:not(:first-child) { text-align: right; }
+.note { font-size: 12px; color: var(--text-3); line-height: 1.5; }
+
+/* stage */
+.stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.stage.zoomed #map { cursor: grab; }
+.stage.panning #map { cursor: grabbing; }
+.stage.zoning #map { cursor: crosshair; }
+.zoomctl { position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: stretch; background: rgba(11,15,18,.88); border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+.zoomctl button { border: 0; background: none; color: var(--text-2); width: 36px; height: 32px; display: grid; place-items: center; }
+.zoomctl button:hover { color: var(--text); background: var(--panel-2); }
+.zoomctl button + button, .zoomctl span + button { border-top: 1px solid var(--line); }
+.zoomctl span { font-size: 10px; color: var(--text-3); text-align: center; padding: 4px 0; border-top: 1px solid var(--line); }
+.hud { position: absolute; left: 16px; top: 16px; display: flex; gap: 16px; align-items: stretch; pointer-events: none; }
+.hud .clock { font: 500 28px/1 var(--mono); letter-spacing: -.02em; }
+.hud .clock small { font-size: 14px; color: var(--text-3); }
+.hud .cell { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; background: rgba(11,15,18,.82); border: 1px solid var(--line); border-radius: var(--r2); }
+.hud .stat { display: flex; gap: 12px; font-size: 13px; }
+.hud .stat b { font-family: var(--mono); font-weight: 500; }
+.tools { position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.panelf { background: rgba(11,15,18,.88); border: 1px solid var(--line); border-radius: var(--r2); padding: 12px; }
+.legend { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--text-2); }
+.legend canvas { width: 24px; height: 12px; }
+.ramp { width: 160px; height: 8px; border-radius: 2px; }
+.ramp-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); margin-top: 4px; }
+.zonecard { position: absolute; width: 264px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+.zonecard header { display: flex; justify-content: space-between; align-items: center; }
+.zonecard header b { font: 600 14px/1 var(--hud); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.zonecard .x { border: 0; background: none; color: var(--text-3); padding: 2px; display: flex; }
+.ztable { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 16px; font-size: 12px; align-items: baseline; }
+.ztable .h { color: var(--text-3); font: 600 10px/1 var(--hud); letter-spacing: .08em; text-transform: uppercase; text-align: right; }
+.ztable .num { text-align: right; }
+.ztable .k { color: var(--text-2); display: flex; gap: 8px; align-items: center; }
+.zbar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.zbar i { display: block; height: 100%; background: var(--accent); }
+.zonecard p { font-size: 12px; color: var(--text-2); }
+.tip { position: absolute; pointer-events: none; background: #05080A; border: 1px solid var(--line-2); border-radius: var(--r1); padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+.tip .num { color: var(--text-3); }
+
+/* roster */
+.roster { grid-area: roster; border-left: 1px solid var(--line); overflow: auto; padding: 16px 0 16px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.actor { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: var(--r1); border: 0; background: none; text-align: left; color: var(--text); }
+.actor:hover { background: var(--panel); }
+.actor[aria-pressed="true"] { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent); }
+.actor .nm { font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actor .st { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.actor.dead .nm { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--text-3); }
+.actor .flag { grid-column: 2 / 4; font-size: 11px; color: var(--bot); }
+.rhead { display: flex; justify-content: space-between; padding: 8px 8px 0; }
+
+/* timeline */
+.time { grid-area: time; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto auto minmax(0,1fr) auto; gap: 16px; align-items: center; }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel-2); display: grid; place-items: center; color: var(--text); }
+.play:hover { border-color: var(--accent); }
+.speeds { display: flex; gap: 2px; }
+.speeds button { border: 0; background: none; color: var(--text-3); padding: 4px 6px; border-radius: 3px; font: 500 12px var(--mono); }
+.speeds button[aria-pressed="true"] { color: var(--text); background: var(--panel-2); }
+.track { position: relative; height: 48px; }
+.ticks { position: absolute; left: 0; right: 0; top: 2px; height: 16px; }
+.ticks button { position: absolute; transform: translateX(-50%); width: 14px; height: 16px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.ticks button canvas { width: 10px; height: 10px; pointer-events: none; }
+.rail { position: absolute; left: 0; right: 0; top: 26px; height: 4px; background: var(--line); border-radius: 2px; }
+.rail i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 2px; }
+.rail .storm { position: absolute; top: -3px; bottom: -3px; border-left: 1px dashed var(--storm); }
+.scale { position: absolute; left: 0; right: 0; top: 36px; display: flex; justify-content: space-between; font: 400 11px var(--mono); color: var(--text-3); }
+.track input { position: absolute; left: -8px; right: -8px; width: calc(100% + 16px); top: 18px; height: 20px; margin: 0; opacity: 0; cursor: pointer; }
+.head { position: absolute; top: 20px; width: 2px; height: 16px; background: var(--accent); transform: translateX(-1px); pointer-events: none; }
+.head::after { content: ""; position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.keys { font-size: 11px; color: var(--text-3); display: flex; gap: 12px; }
+kbd { font: 500 10px var(--mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 3px; padding: 1px 4px; color: var(--text-2); }
+
+.mockbadge { font: 600 10px/1 var(--hud); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); border: 1px solid var(--line-2); padding: 3px 6px; border-radius: 3px; }
+
+@media (max-width: 1180px) { .app { grid-template-columns: 248px minmax(0,1fr) 200px; } .keys { display: none; } .brand { min-width: 0; } .brand span { display: none; } }
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  .app { display: flex; flex-direction: column; gap: 16px; padding-block: 12px; }
+  .top { flex-wrap: wrap; gap: 12px; padding-bottom: 12px; }
+  .top .spacer { display: none; }
+  .stage { aspect-ratio: 1; max-width: 100%; }
+  .time { grid-template-columns: auto minmax(0,1fr); padding-top: 12px; }
+  .speeds { grid-column: 1 / -1; order: 3; }
+  .filters, .roster { border: 0; padding: 0; overflow: visible; }
+  .zonecard { position: static; width: auto; margin-top: 8px; }
+  .hud .clock { font-size: 20px; }
+  .tools .panelf.legend { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="i" viewBox="0 0 24 24" style="color:var(--accent);width:20px;height:20px"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 7v4M12 13v4M7 12h4M13 12h4"/></svg>
+      <b>Recon</b><span>LILA BLACK journeys</span>
+      <span class="mockbadge" title="Design mock with one real match loaded">Mock</span>
+    </div>
+    <div class="seg" role="group" aria-label="Map">
+      <button aria-pressed="true">Ambrose Valley <span class="num">566</span></button>
+      <button aria-pressed="false">Grand Rift <span class="num">59</span></button>
+      <button aria-pressed="false">Lockdown <span class="num">171</span></button>
+    </div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="modeReplay" aria-pressed="true">Replay</button>
+      <button id="modeHeat" aria-pressed="false">Heatmap</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="zoneBtn" title="Draw a zone (Z)"><svg class="i" viewBox="0 0 24 24"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1M9 21h1M14 3h1M14 21h1M3 9v1M21 9v1M3 14v1M21 14v1"/></svg>Zone</button>
+    <button class="btn primary" id="share"><svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Copy link</span></button>
+  </header>
+
+  <aside class="filters" aria-label="Filters">
+    <div class="group">
+      <div class="label"><span>Date</span><span>UTC, by match start</span></div>
+      <div class="chips" id="dates"></div>
+    </div>
+    <div class="group">
+      <div class="label"><span>Actors</span></div>
+      <div id="actorToggles"></div>
+    </div>
+    <div class="group">
+      <div class="label"><span>Events</span><span>this match</span></div>
+      <div id="eventToggles"></div>
+    </div>
+    <div class="group">
+      <div class="label"><span>Matches</span><span class="num" id="mcount"></span></div>
+      <div class="mhead label"><span>Match</span><span>Dur</span><span title="Tracked bots">Bots</span><span title="Bots killed by the human">Kills</span></div>
+      <div class="matches" id="matches"></div>
+      <p class="note">In the mock only the selected match is loaded. Sorted by tracked bots.</p>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <canvas id="map" aria-label="Ambrose Valley minimap with player journeys"></canvas>
+    <div class="hud">
+      <div class="cell"><span class="label">Match clock</span><span class="clock num" id="clock">00:00</span></div>
+      <div class="cell"><span class="label">Alive</span><div class="stat"><span>Humans <b id="aliveH">2</b></span><span>Bots <b id="aliveB">14</b></span></div><span class="note" id="coverage"></span></div>
+    </div>
+    <div class="tools">
+      <div class="panelf legend" id="legend"></div>
+    </div>
+    <div class="panelf zonecard" id="zonecard" hidden>
+      <header><b>Zone</b><button class="x" id="zoneClose" aria-label="Clear zone"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
+      <div class="ztable" id="ztable"></div>
+      <p id="zsummary"></p>
+    </div>
+    <div class="zoomctl" role="group" aria-label="Map zoom">
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <span class="num" id="zoomPct" aria-live="polite">100%</span>
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="zoomFit" aria-label="Fit map" title="Fit map (0, or double-click)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+  </main>
+
+  <aside class="roster" aria-label="Roster">
+    <div class="label rhead"><span>In this match</span><span class="num" id="rcount"></span></div>
+    <div id="roster"></div>
+  </aside>
+
+  <footer class="time">
+    <button class="play" id="play" aria-label="Play"><svg class="i" viewBox="0 0 24 24" id="playIcon"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg></button>
+    <div class="speeds" role="group" aria-label="Playback speed" id="speeds"></div>
+    <div class="track">
+      <div class="ticks" id="ticks"></div>
+      <div class="rail"><i id="fill"></i></div>
+      <div class="head" id="head"></div>
+      <div class="scale" id="scale"></div>
+      <input type="range" id="scrub" min="0" step="1" aria-label="Match time">
+    </div>
+    <div class="keys"><span><kbd>Space</kbd> play</span><span><kbd>←</kbd><kbd>→</kbd> 5 s</span><span><kbd>Z</kbd> zone</span></div>
+  </footer>
+</div>
+
+<script src="sample.js"></script>
+<script>
+(() => {
+const S = window.SAMPLE;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { human: css("--human"), bot: css("--bot"), loot: css("--loot"), death: css("--death"), storm: css("--storm"), accent: css("--accent") };
+const EV = {
+  Loot:          { label: "Loot pickup",          color: C.loot,  shape: "square" },
+  BotKill:       { label: "Bot died",             color: C.bot,   shape: "diamond" },
+  BotKilled:     { label: "Human killed by bot",  color: C.death, shape: "x" },
+  KilledByStorm: { label: "Storm death",          color: C.storm, shape: "tri" },
+  Kill:          { label: "Unpaired kill",        color: C.human, shape: "ring" },
+  Killed:        { label: "Unpaired death",       color: C.human, shape: "ring" },
+};
+const HEAT = { traffic: { label: "Traffic", color: C.human }, kills: { label: "Kills", color: C.bot }, deaths: { label: "Deaths", color: C.death }, storm: { label: "Storm deaths", color: C.storm } };
+const DEATH = new Set(["BotKilled", "Killed", "KilledByStorm"]);
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const $ = id => document.getElementById(id);
+
+// actors: humans first, then bots by id
+const actors = S.actors.map(a => {
+  const human = a.kind === "human";
+  const death = a.events.find(e => DEATH.has(e[3]) && (human || e[3] === "BotKilled"));
+  return { ...a, human, deathT: death ? death[0] : null, deathType: death ? death[3] : null,
+    end: a.path.length ? a.path[a.path.length - 1][0] : 0, numericHuman: human && /^\d+$/.test(a.id) };
+}).sort((a, b) => (b.human - a.human) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+// A bot file logs its own death as BotKilled; a human file logs a bot it killed as BotKill.
+// Both mean "a bot died here", so they share one category. Other bot-side rows are dropped.
+const events = actors.flatMap(a => a.events.map(e => ({ t: e[0], u: e[1], v: e[2], type: e[3], actor: a })))
+  .filter(e => e.actor.human || e.type === "BotKilled")
+  .map(e => e.actor.human ? e : { ...e, type: "BotKill", botSide: true });
+const visible = (e, t) => e.t <= t && state.ev[e.type] && state.show[e.actor.kind];
+
+const state = { t: Math.round(S.duration * 0.62), playing: false, speed: 2, mode: "replay", heat: "kills",
+  show: { human: true, bot: true }, ev: { Loot: true, BotKill: true, BotKilled: true, KilledByStorm: true, Kill: true, Killed: true },
+  focus: null, zone: null, zoning: false, drag: null, hover: null };
+
+// ---------- marker drawing (shared by map, legend, ticks) ----------
+function marker(ctx, shape, x, y, color, s = 1) {
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const halo = "rgba(5,8,10,.85)";
+  const path = () => { ctx.beginPath();
+    if (shape === "square") { ctx.rect(x - 3 * s, y - 3 * s, 6 * s, 6 * s); }
+    else if (shape === "diamond") { ctx.moveTo(x, y - 5.5 * s); ctx.lineTo(x + 5.5 * s, y); ctx.lineTo(x, y + 5.5 * s); ctx.lineTo(x - 5.5 * s, y); ctx.closePath(); }
+    else if (shape === "tri") { ctx.moveTo(x, y - 6 * s); ctx.lineTo(x + 6 * s, y + 4.5 * s); ctx.lineTo(x - 6 * s, y + 4.5 * s); ctx.closePath(); }
+    else if (shape === "ring") { ctx.arc(x, y, 5 * s, 0, Math.PI * 2); }
+    else if (shape === "x") { ctx.moveTo(x - 5 * s, y - 5 * s); ctx.lineTo(x + 5 * s, y + 5 * s); ctx.moveTo(x + 5 * s, y - 5 * s); ctx.lineTo(x - 5 * s, y + 5 * s); } };
+  path();
+  if (shape === "x" || shape === "ring") {
+    ctx.strokeStyle = halo; ctx.lineWidth = 5.5 * s; ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5 * s; ctx.stroke();
+  } else {
+    ctx.strokeStyle = halo; ctx.lineWidth = 3 * s; ctx.stroke(); ctx.fillStyle = color; ctx.fill();
+  }
+  ctx.restore();
+}
+function lineSample(cv, kind) {
+  const ctx = cv.getContext("2d"), r = devicePixelRatio || 1; cv.width = 24 * r; cv.height = 12 * r; ctx.scale(r, r);
+  ctx.strokeStyle = kind === "human" ? C.human : C.bot; ctx.lineWidth = kind === "human" ? 2 : 1.5;
+  ctx.setLineDash(kind === "human" ? [] : [4, 3]); ctx.beginPath(); ctx.moveTo(1, 6); ctx.lineTo(23, 6); ctx.stroke();
+}
+function shapeSample(cv, type, size = 24) {
+  const ctx = cv.getContext("2d"), r = devicePixelRatio || 1; cv.width = size * r; cv.height = 12 * r; ctx.scale(r, r);
+  marker(ctx, EV[type].shape, size / 2, 6, EV[type].color, size < 20 ? .8 : 1);
+}
+
+// ---------- canvas + view ----------
+const stage = $("stage"), cv = $("map"), ctx = cv.getContext("2d");
+const img = new Image(); img.src = "AmbroseValley.jpg"; img.onload = draw;
+// view = fitted square (base) scaled by zoom k and shifted by pan. Markers and lines stay a constant screen size.
+let view = { x: 0, y: 0, s: 1 }, base = { x: 0, y: 0, s: 1 };
+const zoom = { k: 1, px: 0, py: 0, min: 1, max: 8 };
+function applyView() {
+  const w = stage.clientWidth, h = stage.clientHeight, s = base.s * zoom.k;
+  // keep part of the map under the centre of the stage so it can't be panned away
+  const x = base.x + zoom.px, y = base.y + zoom.py;
+  zoom.px = Math.min(w / 2, Math.max(w / 2 - s, x)) - base.x;
+  zoom.py = Math.min(h / 2, Math.max(h / 2 - s, y)) - base.y;
+  if (zoom.k === 1) zoom.px = zoom.py = 0;
+  view = { s, x: base.x + zoom.px, y: base.y + zoom.py };
+  $("zoomPct").textContent = Math.round(zoom.k * 100) + "%";
+  stage.classList.toggle("zoomed", zoom.k > 1);
+}
+function zoomAt(f, px, py) {   // zoom by factor f keeping screen point (px,py) fixed
+  const [u, v] = toUV(px, py), k = Math.min(zoom.max, Math.max(zoom.min, zoom.k * f));
+  zoom.k = k; const s = base.s * k;
+  zoom.px = px - u * s - base.x; zoom.py = py - v * s - base.y;
+  applyView(); draw();
+}
+function resetZoom() { zoom.k = 1; zoom.px = zoom.py = 0; applyView(); draw(); }
+function resize() {
+  const r = devicePixelRatio || 1, w = stage.clientWidth, h = stage.clientHeight;
+  cv.width = w * r; cv.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+  const s = Math.min(w, h), [cu, cv2] = view.s > 1 ? toUV(w / 2, h / 2) : [.5, .5];
+  base = { s, x: (w - s) / 2, y: (h - s) / 2 };
+  zoom.px = w / 2 - cu * s * zoom.k - base.x; zoom.py = h / 2 - cv2 * s * zoom.k - base.y;  // keep the same spot centred
+  applyView(); draw();
+}
+const toPx = (u, v) => [view.x + u * view.s, view.y + v * view.s];
+const toUV = (px, py) => [(px - view.x) / view.s, (py - view.y) / view.s];
+
+function posAt(a, t) {
+  const p = a.path; if (!p.length) return null;
+  if (t <= p[0][0]) return [p[0][1], p[0][2]];
+  for (let i = 1; i < p.length; i++) if (p[i][0] >= t) {
+    const [t0, u0, v0] = p[i - 1], [t1, u1, v1] = p[i], k = t1 === t0 ? 1 : (t - t0) / (t1 - t0);
+    return [u0 + (u1 - u0) * k, v0 + (v1 - v0) * k];
+  }
+  return [p[p.length - 1][1], p[p.length - 1][2]];
+}
+
+// heat layer: log-scaled grid in the layer's own colour, upscaled with blur
+const heatCanvas = document.createElement("canvas");
+function buildHeat() {
+  const g = S.heat[state.heat], n = g.length, col = HEAT[state.heat].color;
+  heatCanvas.width = heatCanvas.height = n;
+  const hc = heatCanvas.getContext("2d"), im = hc.createImageData(n, n);
+  const max = Math.max(...g.flat()), lm = Math.log1p(max);
+  const [r, gg, b] = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const c = g[y][x], k = c ? Math.log1p(c) / lm : 0, w = Math.max(0, (k - .7) / .3), o = (y * n + x) * 4;
+    im.data[o] = r + (255 - r) * w * .8; im.data[o + 1] = gg + (255 - gg) * w * .8; im.data[o + 2] = b + (255 - b) * w * .8;
+    im.data[o + 3] = c ? Math.round(255 * (.18 + .72 * k)) : 0;
+  }
+  hc.putImageData(im, 0, 0);
+  return max;
+}
+let heatMax = buildHeat();
+
+function draw() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, view.x, view.y, view.s, view.s);
+  const heat = state.mode === "heat";
+  if (heat) {
+    ctx.fillStyle = "rgba(5,8,10,.45)"; ctx.fillRect(view.x, view.y, view.s, view.s);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.filter = `blur(${Math.min(40, Math.round(view.s / 140))}px)`;
+    ctx.drawImage(heatCanvas, view.x, view.y, view.s, view.s); ctx.restore();
+  }
+  const t = heat ? S.duration : state.t;
+  for (const a of actors) {
+    if (!state.show[a.kind] || !a.path.length) continue;
+    const dim = state.focus && state.focus !== a ? .25 : 1;
+    ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.setLineDash(a.human ? [] : [4, 3]);
+    ctx.strokeStyle = a.human ? C.human : C.bot;
+    ctx.lineWidth = a.human ? 2 : 1.5;
+    // ghost of full route
+    ctx.globalAlpha = (heat ? .35 : .16) * dim; ctx.beginPath();
+    a.path.forEach(([, u, v], i) => { const [x, y] = toPx(u, v); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    if (!heat) {
+      ctx.globalAlpha = (a.human ? 1 : .8) * dim; ctx.beginPath(); let started = false;
+      for (const [pt, u, v] of a.path) { if (pt > t) break; const [x, y] = toPx(u, v); started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true; }
+      const p = posAt(a, t); if (p && started) { const [x, y] = toPx(...p); ctx.lineTo(x, y); } ctx.stroke();
+      // head
+      const alive = t >= a.path[0][0] && (a.deathT === null ? t <= a.end : t < a.deathT);
+      if (p && alive) { const [x, y] = toPx(...p); ctx.setLineDash([]); ctx.globalAlpha = dim;
+        ctx.beginPath(); ctx.arc(x, y, a.human ? 5 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(5,8,10,.85)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = a.human ? C.human : C.bot; ctx.stroke();
+        if (a.human) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fillStyle = C.human; ctx.fill(); } }
+    }
+    ctx.restore();
+  }
+  for (const e of events) {
+    if (!visible(e, t)) continue;
+    const [x, y] = toPx(e.u, e.v);
+    ctx.globalAlpha = state.focus && state.focus !== e.actor ? .25 : (e.type === "Loot" ? .85 : 1);
+    marker(ctx, EV[e.type].shape, x, y, EV[e.type].color);
+  }
+  ctx.globalAlpha = 1;
+  const z = state.drag || state.zone;
+  if (z) {
+    const [x0, y0] = toPx(Math.min(z.u0, z.u1), Math.min(z.v0, z.v1)), [x1, y1] = toPx(Math.max(z.u0, z.u1), Math.max(z.v0, z.v1));
+    ctx.save(); ctx.fillStyle = "rgba(127,212,255,.07)"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
+  }
+  if (state.hover) { const [x, y] = toPx(state.hover.u, state.hover.v); ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.stroke(); }
+  updateHud(); placeZoneCard();
+}
+
+// ---------- HUD, roster, legend ----------
+function updateHud() {
+  const t = state.mode === "heat" ? S.duration : state.t;
+  $("clock").innerHTML = `${fmt(t)} <small>/ ${fmt(S.duration)}</small>`;
+  const alive = k => actors.filter(a => a.kind === k && t >= a.path[0]?.[0] && (a.deathT === null ? t <= a.end : t < a.deathT)).length;
+  $("aliveH").textContent = alive("human"); $("aliveB").textContent = alive("bot");
+  const pct = 100 * t / S.duration; $("fill").style.width = pct + "%"; $("head").style.left = pct + "%"; $("scrub").value = t;
+  document.querySelectorAll(".actor").forEach(el => {
+    const a = actors[+el.dataset.i], dead = a.deathT !== null && t >= a.deathT;
+    el.classList.toggle("dead", dead);
+    el.querySelector(".st").textContent = dead ? `${a.deathType === "KilledByStorm" ? "storm" : a.deathType === "BotKilled" ? (a.human ? "killed by bot" : "killed") : "died"} ${fmt(a.deathT)}`
+      : t > a.end ? (a.human ? "no death · extracted?" : "track ends") : "alive";
+  });
+}
+function renderRoster() {
+  const humans = actors.filter(a => a.human).length;
+  $("rcount").textContent = `${humans}H · ${actors.length - humans}B`;
+  $("coverage").textContent = `${humans} humans · ${actors.length - humans} bots tracked`;
+  $("roster").innerHTML = actors.map((a, i) => `<button class="actor" data-i="${i}" aria-pressed="false">
+      <canvas width="14" height="14"></canvas><span class="nm" title="${a.id}">${a.human ? (a.numericHuman ? "#" + a.id : a.id.slice(0, 8)) : "Bot " + a.id}</span><span class="st"></span>
+      ${a.numericHuman ? `<span class="flag">Numeric id, but logs human events</span>` : ""}</button>`).join("");
+  document.querySelectorAll(".actor").forEach(el => {
+    const a = actors[+el.dataset.i], c = el.querySelector("canvas"), x = c.getContext("2d"), r = devicePixelRatio || 1;
+    c.width = c.height = 14 * r; c.style.width = c.style.height = "14px"; x.scale(r, r);
+    x.beginPath(); x.arc(7, 7, a.human ? 4.5 : 4, 0, Math.PI * 2); x.lineWidth = 2; x.strokeStyle = a.human ? C.human : C.bot; x.stroke();
+    if (a.human) { x.beginPath(); x.arc(7, 7, 2, 0, Math.PI * 2); x.fillStyle = C.human; x.fill(); }
+    el.onclick = () => { state.focus = state.focus === a ? null : a;
+      document.querySelectorAll(".actor").forEach(b => b.setAttribute("aria-pressed", String(actors[+b.dataset.i] === state.focus))); draw(); };
+  });
+}
+function renderLegend() {
+  const L = $("legend");
+  if (state.mode === "heat") {
+    const col = HEAT[state.heat].color;
+    L.style.display = "block";
+    L.innerHTML = `<div class="label" style="margin-bottom:8px">Layer · all ${S.matchCount} matches</div>
+      <div class="chips" style="margin-bottom:12px">${Object.entries(HEAT).map(([k, h]) => `<button class="chip" data-h="${k}" aria-pressed="${k === state.heat}">${h.label}</button>`).join("")}</div>
+      <div class="ramp" style="background:linear-gradient(90deg, transparent, ${col}66 25%, ${col} 75%, #fff)"></div>
+      <div class="ramp-scale num"><span>1</span><span>${heatMax} per cell</span></div>
+      <p class="note" style="margin-top:8px;max-width:160px">Log scale. Cell ≈ ${Math.round(900 / S.heat.traffic.length)} m.</p>`;
+    L.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { state.heat = b.dataset.h; heatMax = buildHeat(); renderLegend(); draw(); });
+    return;
+  }
+  L.style.display = "grid";
+  const rows = [["line", "human", "Human"], ["line", "bot", "Bot"], ["ev", "Loot", "Loot"], ["ev", "BotKill", "Bot died"], ["ev", "BotKilled", "Human killed by bot"], ["ev", "KilledByStorm", "Storm death"]];
+  L.innerHTML = rows.map(() => `<canvas></canvas><span></span>`).join("");
+  const cs = L.querySelectorAll("canvas"), ss = L.querySelectorAll("span");
+  rows.forEach(([k, v, l], i) => { k === "line" ? lineSample(cs[i], v) : shapeSample(cs[i], v); ss[i].textContent = l; });
+}
+
+// ---------- filters ----------
+function renderFilters() {
+  $("dates").innerHTML = ["Feb 10", "Feb 11", "Feb 12", "Feb 13", "Feb 14"].map(d =>
+    `<button class="chip" aria-pressed="${d === S.date.slice(4, 10).replace(/(\d+) (\w+)/, "$2 $1")}">${d}${d === "Feb 14" ? "<small>partial</small>" : ""}</button>`).join("");
+  $("dates").querySelectorAll(".chip").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")));
+  const humans = actors.filter(a => a.human).length;
+  $("actorToggles").innerHTML = [["human", "Humans", humans], ["bot", "Bots", actors.length - humans]].map(([k, l, n]) =>
+    `<button class="toggle" data-k="${k}" aria-pressed="true"><canvas style="width:24px;height:12px"></canvas><span>${l}</span><span class="num">${n}</span></button>`).join("");
+  $("actorToggles").querySelectorAll(".toggle").forEach(b => { lineSample(b.querySelector("canvas"), b.dataset.k);
+    b.onclick = () => { state.show[b.dataset.k] = !state.show[b.dataset.k]; b.setAttribute("aria-pressed", state.show[b.dataset.k]); draw(); }; });
+  const count = ty => events.filter(e => e.type === ty).length;
+  const evs = [["Loot", "Loot"], ["BotKill", "Bot died"], ["BotKilled", "Human killed by bot"], ["KilledByStorm", "Storm death"]];
+  $("eventToggles").innerHTML = evs.map(([k, l]) => `<button class="toggle" data-k="${k}" aria-pressed="true"><canvas style="width:24px;height:12px"></canvas><span>${l}</span><span class="num">${count(k)}</span></button>`).join("");
+  $("eventToggles").querySelectorAll(".toggle").forEach(b => { shapeSample(b.querySelector("canvas"), b.dataset.k);
+    b.onclick = () => { state.ev[b.dataset.k] = !state.ev[b.dataset.k]; b.setAttribute("aria-pressed", state.ev[b.dataset.k]); draw(); }; });
+  $("mcount").textContent = S.matchCount;
+  $("matches").innerHTML = S.matches.slice(0, 12).map((m, i) => `<button class="mrow" aria-current="${i === 0}">
+      <span><span class="id">${m.id}</span><br><span class="sub">${m.day} · ${m.humans}H${m.storm ? " · storm " + m.storm : ""}</span></span>
+      <span class="num">${fmt(m.dur)}</span><span class="num">${m.bots}</span><span class="num">${m.kills}</span></button>`).join("");
+}
+
+// ---------- timeline ----------
+function renderTimeline() {
+  const sp = [.5, 1, 2, 4, 8];
+  $("speeds").innerHTML = sp.map((s, i) => `<button data-s="${s}" aria-pressed="${s === state.speed}" title="Key ${i + 1}">${s}×</button>`).join("");
+  $("speeds").querySelectorAll("button").forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
+  const scrub = $("scrub"); scrub.max = S.duration; scrub.oninput = () => { state.t = +scrub.value; draw(); };
+  const n = 6; $("scale").innerHTML = Array.from({ length: n + 1 }, (_, i) => `<span>${fmt(S.duration * i / n)}</span>`).join("");
+  const key = events.filter(e => e.type !== "Loot");
+  $("ticks").innerHTML = key.map((e, i) => `<button data-i="${i}" style="left:${100 * e.t / S.duration}%" title="${fmt(e.t)} · ${EV[e.type].label}"><canvas></canvas></button>`).join("");
+  $("ticks").querySelectorAll("button").forEach(b => { const e = key[+b.dataset.i], c = b.querySelector("canvas"), x = c.getContext("2d"), r = devicePixelRatio || 1;
+    c.width = c.height = 10 * r; x.scale(r, r); marker(x, EV[e.type].shape, 5, 5, EV[e.type].color, .6);
+    b.onclick = () => { state.t = e.t; setMode("replay"); draw(); }; });
+}
+function setSpeed(s) { state.speed = s; $("speeds").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.s === s))); }
+function setPlaying(p) {
+  state.playing = p; if (p && state.t >= S.duration) state.t = 0;
+  $("play").setAttribute("aria-label", p ? "Pause" : "Play");
+  $("playIcon").innerHTML = p ? '<rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/>' : '<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>';
+  if (p) { setMode("replay"); last = performance.now(); requestAnimationFrame(tick); }
+}
+let last = 0;
+function tick(now) {
+  if (!state.playing) return;
+  state.t = Math.min(S.duration, state.t + (now - last) / 1000 * state.speed * 10); last = now;  // 1× = 10 game-seconds per second (5 s samples)
+  draw(); if (state.t >= S.duration) setPlaying(false); else requestAnimationFrame(tick);
+}
+function setMode(m) {
+  if (state.mode === m) return; state.mode = m;
+  $("modeReplay").setAttribute("aria-pressed", String(m === "replay")); $("modeHeat").setAttribute("aria-pressed", String(m === "heat"));
+  renderLegend(); draw();
+}
+
+// ---------- zone inspector ----------
+function inZone(u, v, z) { return u >= Math.min(z.u0, z.u1) && u <= Math.max(z.u0, z.u1) && v >= Math.min(z.v0, z.v1) && v <= Math.max(z.v0, z.v1); }
+function gridSum(g, z) { const n = g.length; let s = 0, tot = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { tot += g[y][x]; if (inZone((x + .5) / n, (y + .5) / n, z)) s += g[y][x]; } return [s, tot]; }
+function renderZone() {
+  const z = state.zone, card = $("zonecard"); card.hidden = !z; if (!z) return;
+  const area = Math.abs(z.u1 - z.u0) * Math.abs(z.v1 - z.v0);
+  const here = ty => events.filter(e => e.type === ty && inZone(e.u, e.v, z)).length;
+  let samples = 0, inside = 0; actors.forEach(a => a.path.forEach(([, u, v]) => { samples++; if (inZone(u, v, z)) inside++; }));
+  const [tr, trT] = gridSum(S.heat.traffic, z), [k] = gridSum(S.heat.kills, z), [d] = gridSum(S.heat.deaths, z), [st, stT] = gridSum(S.heat.storm, z);
+  const share = tr / trT, lift = share / area;
+  const row = (sw, l, a, b) => `<span class="k">${sw}${l}</span><span class="num">${a}</span><span class="num">${b}</span>`;
+  const sw = ty => `<canvas data-sw="${ty}" style="width:12px;height:12px"></canvas>`;
+  $("ztable").innerHTML = `<span></span><span class="h">Match</span><span class="h">All ${S.matchCount}</span>`
+    + row("", "Time spent", `${Math.round(100 * inside / samples)}%`, `${(100 * share).toFixed(1)}%`)
+    + row(sw("BotKill"), "Bots died", here("BotKill"), k)
+    + row(sw("BotKilled"), "Deaths", here("BotKilled") + here("Killed"), d)
+    + row(sw("KilledByStorm"), "Storm deaths", here("KilledByStorm"), `${st}<span style="color:var(--text-3)">/${stT}</span>`)
+    + row(sw("Loot"), "Loot", here("Loot"), "—");
+  $("ztable").querySelectorAll("[data-sw]").forEach(c => { const x = c.getContext("2d"), r = devicePixelRatio || 1; c.width = c.height = 12 * r; x.scale(r, r); marker(x, EV[c.dataset.sw].shape, 6, 6, EV[c.dataset.sw].color, .7); });
+  $("zsummary").innerHTML = `Covers <b class="num">${(100 * area).toFixed(1)}%</b> of the map and gets <b class="num">${(100 * share).toFixed(1)}%</b> of all movement: <b>${lift >= 1 ? lift.toFixed(1) + "× busier" : (1 / lift).toFixed(1) + "× quieter"}</b> than average.`;
+  placeZoneCard();
+}
+function placeZoneCard() {
+  const z = state.zone, card = $("zonecard"); if (!z || innerWidth <= 860) { card.style.left = card.style.top = ""; return; }
+  if (zoom.k > 1) { card.style.left = "16px"; card.style.top = (stage.clientHeight - card.offsetHeight - 16) + "px"; return; }  // docked while zoomed so it never covers the area being inspected
+  const [x1, y0] = toPx(Math.max(z.u0, z.u1), Math.min(z.v0, z.v1)), [x0] = toPx(Math.min(z.u0, z.u1), 0);
+  const w = stage.clientWidth, cw = 264, right = x1 + 12 + cw < w - 8;
+  card.style.left = (right ? x1 + 12 : Math.max(8, x0 - 12 - cw)) + "px";
+  card.style.top = Math.min(Math.max(8, y0), stage.clientHeight - card.offsetHeight - 8) + "px";
+}
+function setZoning(on) { state.zoning = on; stage.classList.toggle("zoning", on); $("zoneBtn").classList.toggle("primary", on); }
+// ---------- pointer input: zone drawing, pan, two-finger pinch ----------
+const pointers = new Map(); let pinch = null, pan = null;
+const local = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+const pinchInfo = () => { const [a, b] = [...pointers.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
+cv.addEventListener("pointerdown", ev => {
+  pointers.set(ev.pointerId, local(ev)); cv.setPointerCapture(ev.pointerId); $("tip").hidden = true;
+  if (pointers.size === 2) { state.drag = null; pan = null; pinch = pinchInfo(); stage.classList.add("panning"); return; }
+  const [px, py] = local(ev);
+  if (state.zoning) { const [u, v] = toUV(px, py); state.drag = { u0: u, v0: v, u1: u, v1: v }; return; }
+  if (zoom.k > 1) { pan = { px, py, zx: zoom.px, zy: zoom.py }; stage.classList.add("panning"); }
+});
+cv.addEventListener("pointermove", ev => {
+  const [px, py] = local(ev);
+  if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, [px, py]);
+  if (pinch && pointers.size === 2) {
+    const now = pinchInfo();
+    zoom.px += now.m[0] - pinch.m[0]; zoom.py += now.m[1] - pinch.m[1];   // two-finger drag pans
+    applyView(); zoomAt(now.d / pinch.d, now.m[0], now.m[1]); pinch = now; return;
+  }
+  if (pan) { zoom.px = pan.zx + px - pan.px; zoom.py = pan.zy + py - pan.py; applyView(); draw(); return; }
+  if (state.drag) { const [u, v] = toUV(px, py); state.drag.u1 = Math.min(1, Math.max(0, u)); state.drag.v1 = Math.min(1, Math.max(0, v)); draw(); return; }
+  if (pointers.size) return;
+  const t = state.mode === "heat" ? S.duration : state.t; let best = null, bd = 10;
+  for (const e of events) { if (!visible(e, t)) continue; const [x, y] = toPx(e.u, e.v), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = e; } }
+  const tip = $("tip");
+  if (best !== state.hover) { state.hover = best; draw(); }
+  if (best) { const a = best.actor, wx = (best.u * 900 - 370).toFixed(0), wz = ((1 - best.v) * 900 - 473).toFixed(0);
+    tip.innerHTML = `<b>${EV[best.type].label}</b> · ${a.human ? (a.numericHuman ? "#" + a.id : a.id.slice(0, 8)) : "Bot " + a.id}<br><span class="num">${fmt(best.t)} · x ${wx}, z ${wz}</span>`;
+    tip.hidden = false; tip.style.left = Math.min(px + 14, stage.clientWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (py + 14) + "px";
+  } else tip.hidden = true;
+});
+function pointerEnd(ev) {
+  pointers.delete(ev.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (!pointers.size) { pan = null; stage.classList.remove("panning"); }
+  if (!state.drag) return; const d = state.drag; state.drag = null;
+  if (Math.abs(d.u1 - d.u0) > .01 && Math.abs(d.v1 - d.v0) > .01) { state.zone = d; renderZone(); }
+  setZoning(false); draw();
+}
+cv.addEventListener("pointerup", pointerEnd);
+cv.addEventListener("pointercancel", pointerEnd);
+cv.addEventListener("pointerleave", () => { $("tip").hidden = true; if (state.hover) { state.hover = null; draw(); } });
+// Trackpad pinch arrives as wheel + ctrlKey; a mouse wheel zooms too. preventDefault stops the browser's page zoom over the map only.
+cv.addEventListener("wheel", ev => {
+  ev.preventDefault(); const [px, py] = local(ev);
+  if (!ev.ctrlKey && Math.abs(ev.deltaX) > Math.abs(ev.deltaY) && zoom.k > 1) { zoom.px -= ev.deltaX; zoom.py -= ev.deltaY; applyView(); draw(); return; }
+  const unit = ev.deltaMode === 1 ? 16 : 1;   // lines vs pixels
+  zoomAt(Math.exp(-ev.deltaY * unit * (ev.ctrlKey ? .01 : .0025)), px, py);
+}, { passive: false });
+["gesturestart", "gesturechange"].forEach(t => stage.addEventListener(t, e => e.preventDefault()));  // Safari's own pinch
+cv.addEventListener("dblclick", resetZoom);
+$("zoomIn").onclick = () => zoomAt(1.5, stage.clientWidth / 2, stage.clientHeight / 2);
+$("zoomOut").onclick = () => zoomAt(1 / 1.5, stage.clientWidth / 2, stage.clientHeight / 2);
+$("zoomFit").onclick = resetZoom;
+$("zoneBtn").onclick = () => setZoning(!state.zoning);
+$("zoneClose").onclick = () => { state.zone = null; renderZone(); draw(); };
+
+// ---------- wiring ----------
+$("play").onclick = () => setPlaying(!state.playing);
+$("modeReplay").onclick = () => setMode("replay");
+$("modeHeat").onclick = () => { setPlaying(false); setMode("heat"); };
+$("share").onclick = () => { const s = $("share").querySelector("span"), url = `recon.app/#map=AmbroseValley&match=${S.matchId.slice(0, 8)}&t=${Math.round(state.t)}${state.zone ? "&zone=" + [state.zone.u0, state.zone.v0, state.zone.u1, state.zone.v1].map(n => n.toFixed(3)).join(",") : ""}`;
+  const done = () => { s.textContent = "Link copied"; setTimeout(() => s.textContent = "Copy link", 1600); };
+  navigator.clipboard?.writeText(url).then(done, () => { s.textContent = "Copy blocked here"; setTimeout(() => s.textContent = "Copy link", 1600); }); };
+addEventListener("keydown", e => {
+  if (e.target.closest("input") && e.key !== " ") return;
+  if (e.key === " ") { e.preventDefault(); setPlaying(!state.playing); }
+  else if (e.key === "ArrowRight") { state.t = Math.min(S.duration, state.t + 5); draw(); }
+  else if (e.key === "ArrowLeft") { state.t = Math.max(0, state.t - 5); draw(); }
+  else if (e.key >= "1" && e.key <= "5") setSpeed([.5, 1, 2, 4, 8][+e.key - 1]);
+  else if (e.key.toLowerCase() === "z") setZoning(!state.zoning);
+  else if (e.key === "+" || e.key === "=") $("zoomIn").click();
+  else if (e.key === "-") $("zoomOut").click();
+  else if (e.key === "0") resetZoom();
+  else if (e.key === "Escape") { setZoning(false); state.focus = null; draw(); }
+});
+new ResizeObserver(resize).observe(stage);
+
+// opening state: mid-match, with a zone around the busiest kill area so the inspector is visible at rest
+(() => { const g = S.heat.kills, n = g.length; let bx = 0, by = 0, bv = -1;
+  for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += g[y + j][x + i]; if (s > bv) { bv = s; bx = x; by = y; } }
+  state.zone = { u0: (bx - 2) / n, v0: (by - 2) / n, u1: (bx + 3) / n, v1: (by + 3) / n }; })();
+renderFilters(); renderRoster(); renderLegend(); renderTimeline(); resize(); renderZone();
+})();
+</script>
