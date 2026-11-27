@@ -5,6 +5,7 @@
   --bg: #0B0F12; --panel: #11171C; --panel-2: #172027; --line: #24303A; --line-2: #2E3C47;
   --text: #E6EAEC; --text-2: #9AA6AE; --text-3: #66737C;
   --accent: #7FD4FF; --accent-dim: rgba(127, 212, 255, .14);
+  --void: #000; /* map stage: matches the minimaps' own black surround so the image has no visible edge */
   --overlay: rgba(11, 15, 18, .88); --halo: rgba(5, 8, 10, .85); --tip-bg: #05080A; --scrim: rgba(5, 8, 10, .45);
   --shadow-float: 0 12px 32px rgba(0, 0, 0, .5);
   /* data (CVD-validated, see DESIGN.md) */

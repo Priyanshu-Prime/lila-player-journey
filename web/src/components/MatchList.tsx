@@ -18,8 +18,14 @@ export function MatchList() {
   const coverage = botCoverage(rows);
 
   // The selected row can be far down a 500-row list (URL link, default pick), so bring it into view.
+  // Scroll only the list itself: scrollIntoView would also scroll the page in the stacked tablet layout.
   useEffect(() => {
-    listRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!list || !row) return;
+    const top = row.offsetTop - list.offsetTop, bottom = top + row.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
   }, [matchId, rows]);
 
   return (
