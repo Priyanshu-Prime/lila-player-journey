@@ -1,0 +1,14 @@
+.top { display: flex; align-items: center; gap: var(--s6); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: var(--s2); min-width: 264px; }
+.brand b { font: 600 var(--fs-18)/1 var(--hud); letter-spacing: .14em; text-transform: uppercase; }
+.brand span { color: var(--text-3); font-size: var(--fs-12); margin-left: var(--s1); }
+.top .spacer { flex: 1; }
+
+@media (max-width: 1180px) {
+  .brand { min-width: 0; }
+  .brand span { display: none; }
+}
+@media (max-width: 860px) {
+  .top { flex-wrap: wrap; gap: var(--s3); padding-bottom: var(--s3); }
+  .top .spacer { display: none; }
+}
