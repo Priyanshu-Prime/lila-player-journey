@@ -1,4 +1,69 @@
-// OWNED BY TASK "filters-url". Brand, map switcher with match counts, Replay/Heatmap mode, Zone tool button, Copy link.
+import { Crosshair, Link, SquareDashed } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { filterMatches } from "../lib/matchList";
+import { MAP_IDS, MAP_LABELS } from "../lib/schema";
+import { serialize } from "../state/url";
+import { useApp } from "../state/store";
+import "./TopBar.css";
+
+type CopyState = "idle" | "copied" | "failed";
+const COPY_LABEL: Record<CopyState, string> = { idle: "Copy link", copied: "Link copied", failed: "Copy failed" };
+
+/** Copies the current URL; the label confirms for a moment so the click never feels silent. */
+function useCopyLink() {
+  const [state, setState] = useState<CopyState>("idle");
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + window.location.pathname + serialize(useApp.getState()));
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState("idle"), 1600);
+  };
+  return { label: COPY_LABEL[state], copy };
+}
+
 export function TopBar() {
-  return <header className="top" />;
+  const index = useApp((s) => s.index);
+  const map = useApp((s) => s.map);
+  const days = useApp((s) => s.days);
+  const mode = useApp((s) => s.mode);
+  const zoning = useApp((s) => s.zoning);
+  const { setMap, setMode, setZoning } = useApp.getState();
+  const link = useCopyLink();
+
+  return (
+    <header className="top">
+      <div className="brand">
+        <Crosshair size={20} color="var(--accent)" aria-hidden="true" />
+        <b>Recon</b>
+        <span>LILA BLACK journeys</span>
+      </div>
+      <div className="seg" role="group" aria-label="Map">
+        {MAP_IDS.map((id) => (
+          <button key={id} aria-pressed={map === id} onClick={() => setMap(id)}>
+            {MAP_LABELS[id]}
+            {index && <span className="num">{filterMatches(index, id, days).length}</span>}
+          </button>
+        ))}
+      </div>
+      <div className="seg" role="group" aria-label="Mode">
+        <button aria-pressed={mode === "replay"} onClick={() => setMode("replay")}>Replay</button>
+        <button aria-pressed={mode === "heat"} onClick={() => setMode("heat")}>Heatmap</button>
+      </div>
+      <div className="spacer" />
+      <button className={zoning ? "btn primary" : "btn"} aria-pressed={zoning} title="Draw a zone (Z)" onClick={() => setZoning(!zoning)}>
+        <SquareDashed size={16} aria-hidden="true" />Zone
+      </button>
+      <button className="btn primary" onClick={() => void link.copy()}>
+        <Link size={16} aria-hidden="true" />
+        {link.label}
+        <span className="sr-only" role="status" aria-live="polite">{link.label}</span>
+      </button>
+    </header>
+  );
 }

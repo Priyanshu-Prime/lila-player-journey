@@ -1,0 +1,14 @@
+.filters { border-right: 1px solid var(--line); overflow: auto; padding: var(--s4) var(--s4) var(--s4) 0; display: flex; flex-direction: column; gap: var(--s6); }
+.group { display: flex; flex-direction: column; gap: var(--s2); }
+.group > .label { display: flex; justify-content: space-between; }
+.chips-skeleton { height: 28px; }
+.toggle { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--s2); padding: 6px var(--s2); border-radius: var(--r1); background: none; border: 0; text-align: left; color: var(--text); }
+.toggle:hover { background: var(--panel); }
+.toggle[aria-pressed="false"] { color: var(--text-3); }
+.toggle[aria-pressed="false"] canvas { opacity: .3; }
+.toggle .num { color: var(--text-2); font-size: var(--fs-12); }
+.toggle[aria-pressed="false"] .num { color: var(--text-3); }
+
+@media (max-width: 860px) {
+  .filters { border: 0; padding: 0; overflow: visible; }
+}

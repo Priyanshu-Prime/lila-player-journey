@@ -1,6 +1,6 @@
 import type { DataIndex, MapId, MatchSummary } from "./schema";
 
-// Shared by the data loader and the match picker. The "filters-url" task may add sorting helpers; keep these exports.
+// Shared by the data loader and the match picker.
 
 /** Matches on a map for the selected days (empty selection = all days). */
 export function filterMatches(index: DataIndex, map: MapId, days: string[]): MatchSummary[] {
@@ -14,4 +14,35 @@ export function defaultMatch(matches: MatchSummary[]): MatchSummary | null {
     if (!best || m.humans + m.bots > best.humans + best.bots || (m.humans + m.bots === best.humans + best.bots && m.kills > best.kills)) best = m;
   }
   return best;
+}
+
+export type MatchSortKey = "tracked" | "longest" | "kills" | "storm" | "earliest";
+
+export const MATCH_SORTS: { key: MatchSortKey; label: string }[] = [
+  { key: "tracked", label: "Most tracked actors" },
+  { key: "longest", label: "Longest" },
+  { key: "kills", label: "Most kills" },
+  { key: "storm", label: "Storm deaths" },
+  { key: "earliest", label: "Earliest" },
+];
+
+const tracked = (m: MatchSummary) => m.humans + m.bots;
+
+/** Comparators return <0 when `a` should come first. Ties fall back to the order the pipeline wrote (sort is stable). */
+const COMPARATORS: Record<MatchSortKey, (a: MatchSummary, b: MatchSummary) => number> = {
+  tracked: (a, b) => tracked(b) - tracked(a) || b.kills - a.kills,
+  longest: (a, b) => b.dur - a.dur,
+  kills: (a, b) => b.kills - a.kills,
+  storm: (a, b) => b.storm - a.storm,
+  earliest: (a, b) => a.start - b.start,
+};
+
+/** A sorted copy; never mutates the index. */
+export function sortMatches(list: MatchSummary[], key: MatchSortKey): MatchSummary[] {
+  return [...list].sort(COMPARATORS[key]);
+}
+
+/** How many matches have at least one tracked bot (shown as a data-coverage note under the list). */
+export function botCoverage(list: MatchSummary[]): { withBots: number; total: number } {
+  return { withBots: list.filter((m) => m.bots > 0).length, total: list.length };
 }

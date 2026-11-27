@@ -1,9 +1,9 @@
 import type { StateCreator } from "zustand";
 import { MARKER_ORDER, type MarkerType } from "../lib/events";
+import type { MatchSortKey } from "../lib/matchList";
 import type { ActorKind, MapId } from "../lib/schema";
 import type { AppState } from "./store";
 
-// OWNED BY TASK "filters-url". Add fields/actions here if needed; keep the existing ones.
 export type Mode = "replay" | "heat";
 
 export interface FiltersSlice {
@@ -14,6 +14,7 @@ export interface FiltersSlice {
   show: Record<ActorKind, boolean>;
   markers: Record<MarkerType, boolean>;
   mode: Mode;
+  matchSort: MatchSortKey;
   setMap(map: MapId): void;
   toggleDay(day: string): void;
   setDays(days: string[]): void;
@@ -21,6 +22,7 @@ export interface FiltersSlice {
   toggleActorKind(kind: ActorKind): void;
   toggleMarker(type: MarkerType): void;
   setMode(mode: Mode): void;
+  setMatchSort(key: MatchSortKey): void;
 }
 
 export const createFiltersSlice: StateCreator<AppState, [], [], FiltersSlice> = (set, get) => ({
@@ -30,6 +32,7 @@ export const createFiltersSlice: StateCreator<AppState, [], [], FiltersSlice> = 
   show: { human: true, bot: true },
   markers: Object.fromEntries(MARKER_ORDER.map((m) => [m, true])) as Record<MarkerType, boolean>,
   mode: "replay",
+  matchSort: "tracked",
 
   setMap: (map) => set({ map, matchId: null, match: null, zone: null, t: 0, playing: false }),
   toggleDay: (day) => {
@@ -41,4 +44,5 @@ export const createFiltersSlice: StateCreator<AppState, [], [], FiltersSlice> = 
   toggleActorKind: (kind) => set({ show: { ...get().show, [kind]: !get().show[kind] } }),
   toggleMarker: (type) => set({ markers: { ...get().markers, [type]: !get().markers[type] } }),
   setMode: (mode) => set({ mode, playing: mode === "heat" ? false : get().playing }),
+  setMatchSort: (matchSort) => set({ matchSort }),
 });
