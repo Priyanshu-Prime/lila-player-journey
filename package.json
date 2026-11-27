@@ -1,0 +1,10 @@
+{
+  "name": "lila-player-journey",
+  "private": true,
+  "description": "Player journey explorer for LILA BLACK telemetry",
+  "scripts": {
+    "data": "python -m pipeline.build",
+    "data:fast": "python -m pipeline.build --no-images",
+    "test:data": "python -m pytest pipeline/tests -q"
+  }
+}

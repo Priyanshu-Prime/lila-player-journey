@@ -1,0 +1,21 @@
+# Decisions
+
+One line per non-obvious decision: decision | alternatives | why.
+
+- Treat `ts` as epoch **seconds**, normalised per match | trust README (ms elapsed) | as ms, a median match lasts 0.38 s; as s, dates match folders and matches last 2 to 15 min (DATA_AUDIT #1)
+- Map via UV × rendered image size | hard-code 1024 px | real minimaps are 4320 / 2160×2158 / 9000 px; UV is size-independent (DATA_AUDIT #2)
+- Human vs bot by event signature, id format as fallback | id format only (README rule) | 17 numeric-id files behave as humans (DATA_AUDIT #3)
+- Match date = earliest day folder the match appears in | UTC start date | LILA files 4 matches that start 23:53–23:59 UTC under the next day, so UTC start would invent a "Feb 9"; the earliest folder also settles the one match split across two folders
+- Cut journeys at first death | keep post-death rows | 214 rows 0–6 s after death would draw paths moving after death
+- Audit tooling: pandas + pyarrow in a script | notebook | re-runnable with one command and diffable in git
+- Apply OOP/SOLID only at real seams (MapLayer, DataRepository, TelemetrySource, MapConfig) | classes everywhere / none | gives testable swap points without abstractions nobody uses; see CLAUDE.md 8b
+- Marker palette bone/orange/mint/red/violet, no blue | sky-blue human paths | every blue/violet pair failed the deutan CVD check (ΔE < 3); all-pairs ΔE now ≥ 10.4
+- A bot file's BotKilled and a human file's BotKill both render as "Bot died" | separate categories | they describe the same thing from two sides; separate toggles showed "0 kills" beside visible bot deaths
+- Barlow + Barlow Condensed + JetBrains Mono | Inter | broadcast-HUD feel suited to a replay tool; avoids the default look
+- Zoom by transforming the view (constant-size marks), max 8× | CSS transform of the canvas | CSS scaling would blur the canvas and inflate markers; redrawing keeps marks crisp and hit-testing exact
+- Pipeline artifacts: `index.json` (161 KB) + one JSON per match (avg 2.7 KB, max 25 KB) + sparse heat grids per map/day/layer (181 KB total) | parquet in the browser (hyparquet / DuckDB-WASM) | the whole dataset is 89k rows; pre-processed JSON loads instantly, needs no WASM, and keeps the decoding/bot/time rules in one tested place
+- Heat grids 64×64, stored per day and layer as sparse [cell, count] pairs | one pre-summed grid per map | the date filter can sum any set of days on the client; 64 cells = 14 world units per cell on AmbroseValley
+- Minimaps shipped as square JPEGs at 2048 ("lo", first paint) and up to 4096 ("hi", swapped in when zoomed), 3 MB total | the 24 MB originals | 9000 px Lockdown alone is 11.8 MB; never upscale (GrandRift tops out at 2160)
+- Commit `web/public/` (the app's copy) and gitignore `data/processed/` | commit both | identical files twice; `npm run data` rebuilds both
+- Kill/Killed rows get kind `unpaired` and are left out of the heatmaps | count them as PvP | all 3 pairs are self-paired (DATA_AUDIT #5)
+- One player's file split across two day folders is merged into one actor | treat as two players | same user, same match, same name; the audit originally miscounted it as a missing file
