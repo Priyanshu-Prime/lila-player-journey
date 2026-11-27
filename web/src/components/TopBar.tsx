@@ -2,6 +2,7 @@ import { Crosshair, Link, SquareDashed } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { filterMatches } from "../lib/matchList";
 import { MAP_IDS, MAP_LABELS } from "../lib/schema";
+import { serialize } from "../state/url";
 import { useApp } from "../state/store";
 import "./TopBar.css";
 
@@ -15,7 +16,7 @@ function useCopyLink() {
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(window.location.origin + window.location.pathname + serialize(useApp.getState()));
       setState("copied");
     } catch {
       setState("failed");
@@ -60,7 +61,8 @@ export function TopBar() {
       </button>
       <button className="btn primary" onClick={() => void link.copy()}>
         <Link size={16} aria-hidden="true" />
-        <span role="status">{link.label}</span>
+        {link.label}
+        <span className="sr-only" role="status" aria-live="polite">{link.label}</span>
       </button>
     </header>
   );

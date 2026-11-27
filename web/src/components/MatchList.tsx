@@ -23,7 +23,7 @@ export function MatchList() {
   }, [matchId, rows]);
 
   return (
-    <div className="group">
+    <div className="group group-matches">
       <div className="label"><span>Matches</span><span className="num">{index ? rows.length : ""}</span></div>
       <select className="sort" aria-label="Sort matches" value={sort} onChange={(e) => setMatchSort(e.target.value as MatchSortKey)}>
         {MATCH_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
@@ -47,7 +47,7 @@ export function MatchList() {
       </div>
       {index && rows.length > 0 && (
         <p className="note">
-          Each match records one human's journey. Bots are tracked in {coverage.withBots} of {coverage.total} matches on {MAP_LABELS[map]}.
+          Most matches record a single human's journey. Bots are tracked in {coverage.withBots} of {coverage.total} matches on {MAP_LABELS[map]}.
         </p>
       )}
     </div>
