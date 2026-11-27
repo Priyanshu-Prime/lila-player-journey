@@ -1,0 +1,23 @@
+# Raw LILA production data never goes into git history
+data/raw/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.vercel/
+
+# Env / OS
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Pipeline output; the app's copy lives in web/public/ and is what gets committed
+data/processed/
