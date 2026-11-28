@@ -3,8 +3,13 @@
   "private": true,
   "description": "Player journey explorer for LILA BLACK telemetry",
   "scripts": {
+    "setup": "npm --prefix web install",
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "check": "npm --prefix web run check",
     "data": "python -m pipeline.build",
     "data:fast": "python -m pipeline.build --no-images",
-    "test:data": "python -m pytest pipeline/tests -q"
+    "test:data": "python -m pytest pipeline/tests -q",
+    "insights": "python scripts/insights.py"
   }
 }
