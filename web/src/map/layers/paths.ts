@@ -68,7 +68,8 @@ export const pathsLayer: MapLayer = {
       if (!state.show[a.kind] || !a.path.length) continue;
       const dim = state.focusId && state.focusId !== a.id ? FOCUS_DIM : 1;
       const color = a.human ? f.tokens.human : f.tokens.bot, base = (a.human ? 1 : BOT_ALPHA) * dim;
-      stroke(f, a.path.map(([, u, v]): UV => [u, v]), color, (replay ? 0.16 : 0.35) * dim, a.human);
+      // In heatmap mode the match is context, not the subject: keep it quiet so the heat reads (bots even more so).
+      stroke(f, a.path.map(([, u, v]): UV => [u, v]), color, (replay ? 0.16 : a.human ? 0.3 : 0.12) * dim, a.human);
       if (!replay) continue;
       const { old, recent } = splitTrail(a.path, f.t);
       stroke(f, old, color, base * OLD_FADE, a.human);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { tokens } from "../lib/theme";
 import { useApp } from "../state/store";
+import { MIN_ZONE } from "../state/zone";
 import { CoordinateMapper } from "./CoordinateMapper";
 import { onBasemapLoad } from "./layers/basemap";
 import { LAYERS } from "./layers";
@@ -8,7 +9,6 @@ import type { Frame } from "./MapLayer";
 import { ZoomControls } from "./ZoomControls";
 import "./MapCanvas.css";
 
-const MIN_ZONE = 0.01;  // a zone must span at least 1% of the map in each direction
 
 /**
  * Hosts the map canvas: sizing, redraw scheduling, and input (wheel/pinch zoom, drag pan, zone drawing, hover).

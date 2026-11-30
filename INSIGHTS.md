@@ -115,7 +115,7 @@ GrandRift is the healthiest by this measure, though its sample is the smallest (
 
 **Caveat.** Some quiet cells may be rough terrain that is meant to be crossed and not stopped in. The tool lets you check each pocket by eye.
 
-**In the tool:** [open this view](https://recon-lila.vercel.app/#mode=heat&heat=traffic) (`#mode=heat&heat=traffic`). Then use the Zone tool on any dark pocket to see its time share and loot.
+**In the tool:** [open this view](https://recon-lila.vercel.app/#mode=heat&heat=traffic&hide=bot) (`#mode=heat&heat=traffic&hide=bot`). Then use the Zone tool on any dark pocket to see its time share and loot.
 
 ---
 

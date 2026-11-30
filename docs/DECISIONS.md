@@ -26,3 +26,7 @@ One line per non-obvious decision: decision | alternatives | why.
 - Insights compare rates, not counts (late storm share, deaths vs time share, loot per entry) and report a simple exact test | raw counts | AmbroseValley has 3x the matches of Lockdown; counts would just rank maps by sample size
 - Quiet areas use a 16x16 grid and "entered by <10% of players" | the app's 64x64 heat grid | 64x64 cells (~14 units) are smaller than a room, so "quiet" becomes noise; 16x16 (~56 units) is area-sized
 - Exit locations are inferred (survivor end points cluster) but kept out of the top three | headline them | there is no Extract event to confirm them
+- A match opens at its end (whole journey drawn), unless the link has a time | open at 00:00 | at 00:00 the map is nearly empty; a designer first wants the whole route, and Play from the end replays from the start
+- A match link wins over its map param; unknown days are dropped; a match outside the selected days is replaced (`reconcile`) | trust the URL as given | stale or hand-edited links otherwise opened a different match silently or showed "undefined 99"
+- Sparse heat layers (busiest cell ≤ 3 events) are drawn as dots in the layer colour | always blur the grid | storm deaths are 1 per cell; the blur spread each into an invisible smudge and "white = hottest" meant nothing
+- Dense heat alpha rises with the square of the log share | linear | with linear alpha the long tail of lightly used cells fogged the whole traffic map; squared alpha keeps one event faintly visible while busy routes stand out

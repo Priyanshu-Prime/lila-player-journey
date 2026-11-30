@@ -16,6 +16,30 @@ export function defaultMatch(matches: MatchSummary[]): MatchSummary | null {
   return best;
 }
 
+export interface Selection { map: MapId; days: string[]; matchId: string | null }
+
+/**
+ * Make a (possibly hand-edited or stale) selection consistent with the data:
+ * - days the export doesn't have are dropped;
+ * - a link to a match wins over its map param, so `#match=<id>` opens that match on its own map;
+ * - a match outside the selected days (or unknown) is replaced by the richest match in view.
+ * Returns only the fields that change.
+ */
+export function reconcile(index: DataIndex, sel: Selection): Partial<Selection> {
+  const out: Partial<Selection> = {};
+  const days = sel.days.filter((d) => index.days.includes(d));
+  if (days.length !== sel.days.length) out.days = days;
+  const linked = sel.matchId ? index.matches.find((m) => m.id === sel.matchId) : undefined;
+  const map = linked && linked.map !== sel.map ? linked.map : sel.map;
+  if (map !== sel.map) out.map = map;
+  const list = filterMatches(index, map, days);
+  if (!linked || !list.includes(linked)) {
+    const pick = defaultMatch(list)?.id ?? null;
+    if (pick !== sel.matchId) out.matchId = pick;
+  }
+  return out;
+}
+
 export type MatchSortKey = "tracked" | "longest" | "kills" | "storm" | "earliest";
 
 export const MATCH_SORTS: { key: MatchSortKey; label: string }[] = [

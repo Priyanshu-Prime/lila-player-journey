@@ -1,8 +1,9 @@
 import { useEffect } from "react";
-import { defaultMatch, filterMatches } from "../lib/matchList";
+import { reconcile } from "../lib/matchList";
+import { selectionPatch } from "./data";
 import { useApp } from "./store";
 
-/** Loads the index once, the heatmap for the current map, and the selected match (picking a default when needed). */
+/** Loads the index once, the heatmap for the current map, and the selected match (fixing up stale or hand-edited selections). */
 export function useDataLoader(): void {
   const index = useApp((s) => s.index);
   const map = useApp((s) => s.map);
@@ -14,13 +15,10 @@ export function useDataLoader(): void {
 
   useEffect(() => {
     if (!index) return;
-    const list = filterMatches(index, map, days);
-    const valid = matchId && index.matches.some((m) => m.id === matchId && m.map === map);
-    if (!valid) {
-      const pick = defaultMatch(list);
-      if (pick?.id !== matchId) useApp.getState().selectMatch(pick?.id ?? null);
-    }
+    const fix = reconcile(index, { map, days, matchId });
+    if (Object.keys(fix).length) useApp.setState(selectionPatch(fix));
   }, [index, map, days, matchId]);
 
-  useEffect(() => { if (matchId) void useApp.getState().loadMatch(matchId); }, [matchId]);
+  // Wait for the index: until then the URL's match may be stale and about to be replaced.
+  useEffect(() => { if (index && matchId) void useApp.getState().loadMatch(matchId); }, [index, matchId]);
 }

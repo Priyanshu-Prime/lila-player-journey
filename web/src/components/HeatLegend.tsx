@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { HEAT_KINDS, HEAT_ORDER, gridStats, sumGrid } from "../lib/heat";
+import { HEAT_KINDS, HEAT_ORDER, SPARSE_MAX, gridStats, sumGrid } from "../lib/heat";
 import { useApp } from "../state/store";
 import "./HeatLegend.css";
 
@@ -34,8 +34,10 @@ export function HeatLegend() {
         ))}
       </div>
       <div style={{ "--heat-c": `var(${HEAT_KINDS[kind].cssVar})` } as React.CSSProperties}>
-        <div className="heat-ramp" />
-        <div className="heat-scale num"><span>1</span><span>{max} per cell</span></div>
+        <div className={`heat-ramp${max <= SPARSE_MAX ? " sparse" : ""}`} />
+        <div className="heat-scale num">
+          {max === 0 ? <span>No events for this selection</span> : max === 1 ? <span>1 per cell</span> : <><span>1</span><span>{max} per cell</span></>}
+        </div>
       </div>
       <label className="heat-slider">Opacity<output>{Math.round(opacity * 100)}%</output>
         <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setHeatOpacity(+e.target.value)} />
@@ -44,7 +46,7 @@ export function HeatLegend() {
         <input type="range" min={0} max={3} step={0.1} value={radius} onChange={(e) => setHeatRadius(+e.target.value)} />
       </label>
       <p className="note">
-        Log scale.{cellUnits ? ` One cell ≈ ${cellUnits} world units.` : ""}
+        {max > SPARSE_MAX ? "Log scale." : "Few events, so each cell is drawn as a dot."}{cellUnits ? ` One cell ≈ ${cellUnits} world units.` : ""}
         {kind === "traffic" && show.bot ? ` Bots are tracked in only ${withBots} of ${inScope.length} matches.` : ""}
       </p>
     </section>

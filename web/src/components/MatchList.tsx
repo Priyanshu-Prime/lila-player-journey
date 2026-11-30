@@ -17,16 +17,19 @@ export function MatchList() {
   const rows = useMemo(() => (index ? sortMatches(filterMatches(index, map, days), sort) : []), [index, map, days, sort]);
   const coverage = botCoverage(rows);
 
+  // Picking a sort is a request to see the top of that ranking, so jump there instead of to the selected row.
+  const lastSort = useRef(sort);
   // The selected row can be far down a 500-row list (URL link, default pick), so bring it into view.
   // Scroll only the list itself: scrollIntoView would also scroll the page in the stacked tablet layout.
   useEffect(() => {
     const list = listRef.current;
     const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (lastSort.current !== sort) { lastSort.current = sort; if (list) list.scrollTop = 0; return; }
     if (!list || !row) return;
     const top = row.offsetTop - list.offsetTop, bottom = top + row.offsetHeight;
     if (top < list.scrollTop) list.scrollTop = top;
     else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
-  }, [matchId, rows]);
+  }, [matchId, rows, sort]);
 
   return (
     <div className="group group-matches">

@@ -9,17 +9,29 @@ import "./TopBar.css";
 type CopyState = "idle" | "copied" | "failed";
 const COPY_LABEL: Record<CopyState, string> = { idle: "Copy link", copied: "Link copied", failed: "Copy failed" };
 
+/** Fallback for when the async clipboard API is unavailable: copy from a hidden, selected textarea. */
+function legacyCopy(text: string): boolean {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+  document.body.appendChild(ta);
+  ta.select();
+  try { return document.execCommand("copy"); } catch { return false; } finally { ta.remove(); }
+}
+
 /** Copies the current URL; the label confirms for a moment so the click never feels silent. */
 function useCopyLink() {
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = async () => {
+    const url = window.location.origin + window.location.pathname + serialize(useApp.getState());
     try {
-      await navigator.clipboard.writeText(window.location.origin + window.location.pathname + serialize(useApp.getState()));
+      await navigator.clipboard.writeText(url);
       setState("copied");
     } catch {
-      setState("failed");
+      setState(legacyCopy(url) ? "copied" : "failed");  // clipboard API blocked (permissions, older browsers, non-HTTPS)
     }
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setState("idle"), 1600);

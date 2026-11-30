@@ -8,6 +8,7 @@ const HIT_RADIUS = 10;     // px, matches the hover ring
 const POP_S = 1.5;         // game-seconds an event "pops" after it happens
 const LOOT_ALPHA = 0.85;
 const FOCUS_DIM = 0.25;
+const HEAT_MODE_ALPHA = 0.6;  // the selected match's markers sit behind the heat story
 
 /** Eased scale for a fresh event: 1.6 at the moment it happens, settling to 1 after POP_S. */
 export function popScale(age: number): number {
@@ -40,11 +41,11 @@ export const markersLayer: MapLayer = {
     for (const e of visibleEvents(f.match.events, state, f.t)) {
       const spec = MARKERS[e.type], [x, y] = f.mapper.toScreen(e.u, e.v);
       const dim = state.focusId && state.focusId !== e.actor.id ? FOCUS_DIM : 1;
-      ctx.globalAlpha = (e.type === "loot" ? LOOT_ALPHA : 1) * dim;
+      ctx.globalAlpha = (e.type === "loot" ? LOOT_ALPHA : 1) * dim * (replay ? 1 : HEAT_MODE_ALPHA);
       drawMarker(ctx, spec.shape, x, y, tk[spec.color], tk.halo, replay ? popScale(f.t - e.t) : 1);
     }
     const h = state.hover;
-    if (h) {
+    if (h && visibleEvents([h.event], state, f.t).length) {   // a toggle or scrub can hide the hovered event
       const [x, y] = f.mapper.toScreen(h.event.u, h.event.v);
       ctx.globalAlpha = 1;
       ctx.strokeStyle = tk.accent;

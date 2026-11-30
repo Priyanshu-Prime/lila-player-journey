@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { botCoverage, defaultMatch, filterMatches, sortMatches } from "./matchList";
+import { botCoverage, defaultMatch, filterMatches, reconcile, sortMatches } from "./matchList";
 import type { DataIndex, MatchSummary } from "./schema";
 
 const m = (id: string, o: Partial<MatchSummary>): MatchSummary => ({
@@ -39,4 +39,18 @@ describe("filterMatches and botCoverage", () => {
     expect(botCoverage(list)).toEqual({ withBots: 3, total: 4 });
     expect(botCoverage([])).toEqual({ withBots: 0, total: 0 });
   });
+});
+
+describe("reconcile (links and filters made consistent with the data)", () => {
+  const index = { days: ["2026-02-10", "2026-02-11"], matches: list } as unknown as DataIndex;
+  it("leaves a consistent selection alone", () =>
+    expect(reconcile(index, { map: "AmbroseValley", days: [], matchId: "a" })).toEqual({}));
+  it("a match link wins over its map param", () =>
+    expect(reconcile(index, { map: "AmbroseValley", days: [], matchId: "d" })).toEqual({ map: "Lockdown" }));
+  it("drops days the export does not have", () =>
+    expect(reconcile(index, { map: "AmbroseValley", days: ["2026-02-10", "2026-03-01"], matchId: "a" })).toEqual({ days: ["2026-02-10"] }));
+  it("replaces an unknown match with the richest one in view", () =>
+    expect(reconcile(index, { map: "AmbroseValley", days: [], matchId: "nope" })).toEqual({ matchId: "c" }));
+  it("replaces a match outside the selected days", () =>
+    expect(reconcile(index, { map: "Lockdown", days: ["2026-02-10"], matchId: "d" })).toEqual({ matchId: null }));
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gridStats, parseHex, rampPixels, sumGrid } from "./heat";
+import { gridStats, parseHex, rampPixels, sparseCells, sumGrid } from "./heat";
 import type { HeatmapFile } from "./schema";
 
 const file = {
@@ -44,4 +44,15 @@ describe("rampPixels", () => {
 describe("helpers", () => {
   it("parses hex", () => expect(parseHex("#FF9F43")).toEqual([255, 159, 67]));
   it("computes stats", () => expect(gridStats(new Float32Array([1, 5, 2]))).toEqual({ max: 5, total: 8 }));
+});
+
+describe("sparse layers", () => {
+  it("sparseCells returns cell centres in UV with share of max", () => {
+    const g = new Float32Array(4); g[1] = 1; g[2] = 2;   // 2x2 grid: top-right and bottom-left
+    expect(sparseCells(g, 2)).toEqual([[0.75, 0.25, 0.5], [0.25, 0.75, 1]]);
+  });
+  it("a sparse ramp keeps the layer colour at its peak (no fade to white)", () => {
+    const g = new Float32Array(1); g[0] = 1;
+    expect(Array.from(rampPixels(g, 1, [169, 139, 255]).slice(0, 3))).toEqual([169, 139, 255]);
+  });
 });

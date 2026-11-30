@@ -5,7 +5,7 @@ import type { Mode } from "./filters";
 import type { HeatKind } from "./heat";
 import type { AppState } from "./store";
 import { useApp } from "./store";
-import { normaliseZone, type Zone } from "./zone";
+import { MIN_ZONE, normaliseZone, type Zone } from "./zone";
 
 // Shareable state lives in the URL hash (not the query string) so a static host needs no routing rules.
 // Format: #map=GrandRift&days=2026-02-10,2026-02-11&match=<id>&mode=heat&heat=kills&t=125&zone=u0,v0,u1,v1&hide=bot&off=loot,storm
@@ -28,7 +28,7 @@ function parseZone(v: string | null): Zone | null {
   const n = list(v).map(Number);
   if (n.length !== 4 || n.some((x) => !Number.isFinite(x) || x < 0 || x > 1)) return null;
   const z = normaliseZone({ u0: n[0], v0: n[1], u1: n[2], v1: n[3] });
-  return z.u1 > z.u0 && z.v1 > z.v0 ? z : null;  // a zero-area rectangle selects nothing
+  return z.u1 - z.u0 >= MIN_ZONE && z.v1 - z.v0 >= MIN_ZONE ? z : null;  // a sliver selects nothing useful
 }
 
 /** Hash -> state. Always returns every URL-managed field (defaults for missing or invalid params), so pasting a link fully replaces the view. */
