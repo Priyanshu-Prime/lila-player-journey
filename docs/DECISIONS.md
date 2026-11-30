@@ -8,7 +8,7 @@ One line per non-obvious decision: decision | alternatives | why.
 - Match date = earliest day folder the match appears in | UTC start date | LILA files 4 matches that start 23:53–23:59 UTC under the next day, so UTC start would invent a "Feb 9"; the earliest folder also settles the one match split across two folders
 - Cut journeys at first death | keep post-death rows | 214 rows 0–6 s after death would draw paths moving after death
 - Audit tooling: pandas + pyarrow in a script | notebook | re-runnable with one command and diffable in git
-- Apply OOP/SOLID only at real seams (MapLayer, DataRepository, TelemetrySource, MapConfig) | classes everywhere / none | gives testable swap points without abstractions nobody uses; see CLAUDE.md 8b
+- Apply OOP/SOLID only at real seams (MapLayer, DataRepository, TelemetrySource, MapConfig) | classes everywhere / none | gives testable swap points without abstractions nobody uses
 - Marker palette bone/orange/mint/red/violet, no blue | sky-blue human paths | every blue/violet pair failed the deutan CVD check (ΔE < 3); all-pairs ΔE now ≥ 10.4
 - A bot file's BotKilled and a human file's BotKill both render as "Bot died" | separate categories | they describe the same thing from two sides; separate toggles showed "0 kills" beside visible bot deaths
 - Barlow + Barlow Condensed + JetBrains Mono | Inter | broadcast-HUD feel suited to a replay tool; avoids the default look

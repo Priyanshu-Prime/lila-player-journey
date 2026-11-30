@@ -25,7 +25,7 @@ Every number here comes from `python scripts/audit.py`. The full raw output is i
 
 Matches per map: AmbroseValley 566, Lockdown 171, GrandRift 59.
 
-## Every trap from CLAUDE.md section 5, checked
+## Every known data trap, checked
 
 1. **Event bytes:** all 89,104 values are `bytes` and decode cleanly. The decoder still accepts `str`.
 2. **y is height:** ranges from 100 to 163 (AmbroseValley), 8 to 47 (GrandRift) and 33 to 71 (Lockdown). Not plotted. Could later show floors.

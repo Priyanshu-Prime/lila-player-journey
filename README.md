@@ -67,14 +67,14 @@ None. The app is static and reads only its own files.
 pipeline/   offline Python: config (map table), load, transform, mapping, writers, build, tests/
 scripts/    audit.py, insights.py (analysis, not part of the app)
 web/        the app: src/ (components, map layers, state, lib), public/ (data + minimaps it serves)
-docs/       DATA_AUDIT, DESIGN, DECISIONS (one line per decision), LEARNINGS, screenshots
+docs/       DATA_AUDIT, DESIGN, DECISIONS (one line per decision), INSIGHTS_RAW, screenshots
 data/raw/   LILA's original files (gitignored)
 ```
 
 ## AI usage
 
 I built this with Claude Code as an engineering partner, and the process is visible in the repo:
-- **Briefing:** `CLAUDE.md` is the briefing I wrote for it.
+- **Briefing:** I gave it a written brief: the assignment, the rubric, the data traps to check, and coding and design rules.
 - **Order of work:** the data audit came before any UI, and I approved the design mock before any app code.
 - **Decisions:** each one is logged in `docs/DECISIONS.md`.
 - **Building:** Claude wrote most of the code. The shared contracts (data types, repository, coordinate mapper, layer interface, store) came first. Then the features were built in parallel, each checked by a separate QA agent.
@@ -82,4 +82,4 @@ I built this with Claude Code as an engineering partner, and the process is visi
 - **Checking:** I checked the output in the browser at three screen widths.
 - **Numbers:** every number in INSIGHTS.md comes from a script that can be re-run.
 
-I've read and can explain every file. `docs/LEARNINGS.md` is my phase-by-phase account of the decisions.
+I've read and can explain every file.
