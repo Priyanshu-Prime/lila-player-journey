@@ -2,7 +2,7 @@
 
 Three things the tool showed me about LILA BLACK's maps. Every number comes from `python scripts/insights.py`
 (full output: [`docs/INSIGHTS_RAW.md`](docs/INSIGHTS_RAW.md)). That script reuses the pipeline, so it applies the same rules as the app.
-Each insight has a link fragment: add it to the app URL to open the same view.
+Each insight links to the same view in the live app (https://recon-lila.vercel.app/).
 
 **Read these with the data's limits in mind** (details in [`docs/DATA_AUDIT.md`](docs/DATA_AUDIT.md)):
 - Almost every match records one human, so these are 798 individual journeys, not full lobbies.
@@ -41,7 +41,7 @@ Change one lever at a time and watch two metrics:
 
 **Why a Level Designer should care.** A storm death after more than 12 minutes of looting (the median is 761 s) is the most frustrating way to lose an extraction run. The player loses everything, and no enemy outplayed them. When it happens to 38.6% of late players on one map, my hypothesis (not shown by this data) is that players learn to avoid that map or to leave early.
 
-**In the tool:** pick Lockdown and sort the match list by *Storm deaths*. Example match: `#map=Lockdown&match=18c1b2c6-4f87-4200-9816-68fa448de33b&t=824`
+**In the tool:** pick Lockdown and sort the match list by *Storm deaths*. Example match: [open this view](https://recon-lila.vercel.app/#map=Lockdown&match=18c1b2c6-4f87-4200-9816-68fa448de33b&t=824) (`#map=Lockdown&match=18c1b2c6-4f87-4200-9816-68fa448de33b&t=824`)
 
 ---
 
@@ -76,7 +76,7 @@ The metrics to move are the zone's **death share relative to its time share** (n
 
 **Why a Level Designer should care.** A chokepoint is fine if it's a fair fight. This one is a busy through-route where 28% of the players who enter die. If that feels unfair to players, the likely result is that they route around it, though this data can't show that yet.
 
-**In the tool:** `#mode=heat&heat=deaths&zone=0.2500,0.5000,0.3750,0.5625&hide=bot`. The Zone card shows the same 5.2%, 46 and 145 as the script.
+**In the tool:** [open this view](https://recon-lila.vercel.app/#mode=heat&heat=deaths&zone=0.2500,0.5000,0.3750,0.5625&hide=bot) (`#mode=heat&heat=deaths&zone=0.2500,0.5000,0.3750,0.5625&hide=bot`). The Zone card shows the same 5.2%, 46 and 145 as the script.
 
 ---
 
@@ -115,7 +115,7 @@ GrandRift is the healthiest by this measure, though its sample is the smallest (
 
 **Caveat.** Some quiet cells may be rough terrain that is meant to be crossed and not stopped in. The tool lets you check each pocket by eye.
 
-**In the tool:** `#mode=heat&heat=traffic`. Then use the Zone tool on any dark pocket to see its time share and loot.
+**In the tool:** [open this view](https://recon-lila.vercel.app/#mode=heat&heat=traffic) (`#mode=heat&heat=traffic`). Then use the Zone tool on any dark pocket to see its time share and loot.
 
 ---
 
