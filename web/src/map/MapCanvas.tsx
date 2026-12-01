@@ -6,6 +6,7 @@ import { CoordinateMapper } from "./CoordinateMapper";
 import { onBasemapLoad } from "./layers/basemap";
 import { LAYERS } from "./layers";
 import type { Frame } from "./MapLayer";
+import type { HoverTarget } from "../state/view";
 import { ZoomControls } from "./ZoomControls";
 import "./MapCanvas.css";
 
@@ -37,6 +38,8 @@ export function MapCanvas() {
       ctx.clearRect(0, 0, mapper.width, mapper.height);
       const f = frame();
       for (const layer of LAYERS) layer.draw(f);
+      // Player dots move (and events appear) under a still pointer during playback: keep the tooltip true.
+      if (last && !pointers.size) hoverAt(last[0], last[1]);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
     const viewChanged = () => {
@@ -64,6 +67,8 @@ export function MapCanvas() {
     let pinch: { d: number; m: [number, number] } | null = null;
     let pan: { x: number; y: number } | null = null;
     let drag: { u0: number; v0: number } | null = null;
+    let last: [number, number] | null = null;    // pointer position over the map, for re-checking hover
+    let press: [number, number] | null = null;   // where a possible click started
     const local = (e: PointerEvent | WheelEvent | MouseEvent): [number, number] => {
       const r = canvas.getBoundingClientRect();
       return [e.clientX - r.left, e.clientY - r.top];
@@ -76,16 +81,18 @@ export function MapCanvas() {
 
     const onDown = (e: PointerEvent) => {
       pointers.set(e.pointerId, local(e));
-      canvas.setPointerCapture(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone; the move handler recovers */ }
       useApp.getState().setHover(null);
       if (pointers.size === 2) {
-        drag = null; pan = null; pinch = pinchInfo();
+        drag = null; pan = null; press = null; pinch = pinchInfo();
         useApp.getState().setDraftZone(null);
         stage.classList.add("panning");
         return;
       }
       const [x, y] = local(e);
+      press = [x, y];
       if (useApp.getState().zoning) {
+        press = null;
         const [u, v] = mapper.toUV(x, y);
         drag = { u0: clamp01(u), v0: clamp01(v) };
         return;
@@ -93,7 +100,11 @@ export function MapCanvas() {
       if (mapper.zoom > 1) { pan = { x, y }; stage.classList.add("panning"); }
     };
     const onMove = (e: PointerEvent) => {
+      // A mouse moving with no button down cannot be mid-drag: finish any press whose release we never saw,
+      // or hover would stay switched off.
+      if (e.pointerType === "mouse" && e.buttons === 0 && pointers.size) { pointers.clear(); press = null; onEnd(e); }
       const [x, y] = local(e);
+      last = [x, y];
       if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [x, y]);
       if (pinch && pointers.size === 2) {
         const now = pinchInfo();
@@ -111,15 +122,34 @@ export function MapCanvas() {
         return;
       }
       if (pointers.size) return;
+      hoverAt(x, y);
+    };
+    const hitAt = (x: number, y: number): HoverTarget | null => {
       const f = frame();
-      let hit = null;
-      for (let i = LAYERS.length - 1; i >= 0 && !hit; i--) hit = LAYERS[i].hitTest?.(f, x, y) ?? null;
-      if (hit !== s.hover?.event || (hit && (s.hover?.x !== x || s.hover?.y !== y))) s.setHover(hit ? { event: hit, x, y } : null);
+      let hit: HoverTarget | null = null;
+      for (let i = LAYERS.length - 1; i >= 0 && !hit; i--) hit = LAYERS[i].hitTest?.(f, x, y) ?? null;   // topmost layer wins
+      return hit;
+    };
+    const target = (h: HoverTarget | null) => (h ? ("event" in h ? h.event : h.actor) : null);
+    // Tooltip target under (x, y); the pointer cursor over a marker or player beats the zoomed map's grab hand.
+    const hoverAt = (x: number, y: number) => {
+      const s = useApp.getState(), hit = hitAt(x, y);
+      stage.classList.toggle("on-marker", hit !== null);
+      const same = target(hit) === target(s.hover) && (!hit || (s.hover?.x === x && s.hover?.y === y));
+      if (!same) s.setHover(hit ? { ...hit, x, y } : null);
     };
     // Esc or Z while dragging a zone leaves zone mode: forget the drag so releasing doesn't create a zone.
     const unsubZoning = useApp.subscribe((s, prev) => { if (prev.zoning && !s.zoning) drag = null; });
     const onEnd = (e: PointerEvent) => {
       pointers.delete(e.pointerId);
+      // A click (press and release within a few px) on a player's dot focuses that player, like the roster does.
+      if (press && !pointers.size) {
+        const [x, y] = local(e), moved = Math.hypot(x - press[0], y - press[1]) > 4;
+        press = null;
+        const hit = moved ? null : hitAt(x, y);
+        if (hit && "actor" in hit) useApp.getState().setFocus(hit.actor.id);
+        hoverAt(x, y);
+      }
       if (pointers.size < 2) pinch = null;
       if (!pointers.size) { pan = null; stage.classList.remove("panning"); }
       if (!drag) return;
@@ -129,7 +159,7 @@ export function MapCanvas() {
       if (d && Math.abs(d.u1 - d.u0) > MIN_ZONE && Math.abs(d.v1 - d.v0) > MIN_ZONE) s.setZone(d);
       s.setZoning(false);
     };
-    const onLeave = () => { if (useApp.getState().hover) useApp.getState().setHover(null); };
+    const onLeave = () => { last = null; stage.classList.remove("on-marker"); if (useApp.getState().hover) useApp.getState().setHover(null); };
     // Trackpad pinch arrives as wheel + ctrlKey. preventDefault stops the browser's page zoom, over the map only.
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
@@ -141,6 +171,7 @@ export function MapCanvas() {
         mapper.zoomAt(Math.exp(-e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0025)), x, y);
       }
       viewChanged();
+      if (!pointers.size) hoverAt(x, y);   // markers moved under a still pointer: re-check the tooltip
     };
     const stopGesture = (e: Event) => e.preventDefault();  // Safari's own pinch
     const onDbl = () => { mapper.reset(); viewChanged(); };
@@ -162,6 +193,7 @@ export function MapCanvas() {
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onEnd);
     canvas.addEventListener("pointercancel", onEnd);
+    canvas.addEventListener("lostpointercapture", onEnd);
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("dblclick", onDbl);
@@ -178,6 +210,7 @@ export function MapCanvas() {
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onEnd);
       canvas.removeEventListener("pointercancel", onEnd);
+      canvas.removeEventListener("lostpointercapture", onEnd);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("dblclick", onDbl);

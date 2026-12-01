@@ -2,6 +2,7 @@ import { isAlive, posAt, type Actor } from "../../lib/match";
 import type { PathPoint } from "../../lib/schema";
 import { pathStyle } from "../draw";
 import type { Frame, MapLayer } from "../MapLayer";
+import { HIT_RADIUS } from "./markers";
 
 const RECENT_S = 60;       // the last minute of a trail is drawn at full strength
 const OLD_FADE = 0.45;     // older travelled segments fade to this share
@@ -56,6 +57,25 @@ function drawHead(f: Frame, a: Actor, alpha: number): void {
   ctx.lineWidth = 2;
   ctx.stroke();
   if (a.human) { ctx.fillStyle = tk.human; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); }   // hollow bot = second non-colour cue
+  const h = f.state.hover;
+  if (h && "actor" in h && h.actor === a) {   // same accent ring as a hovered marker
+    ctx.globalAlpha = 1; ctx.strokeStyle = tk.accent; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, HIT_RADIUS, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+/** The live player dot nearest to (x, y) within the hover radius. Dots are drawn only in replay mode. */
+export function nearestHead(f: Frame, x: number, y: number): Actor | null {
+  if (!f.match || f.state.mode !== "replay") return null;
+  let best: Actor | null = null, bestD: number = HIT_RADIUS;
+  for (const a of f.match.actors) {
+    if (!f.state.show[a.kind] || !isAlive(a, f.t)) continue;
+    const pos = posAt(a.path, f.t);
+    if (!pos) continue;
+    const [hx, hy] = f.mapper.toScreen(pos[0], pos[1]), d = Math.hypot(hx - x, hy - y);
+    if (d <= bestD) { best = a; bestD = d; }
+  }
+  return best;
 }
 
 export const pathsLayer: MapLayer = {
@@ -77,5 +97,9 @@ export const pathsLayer: MapLayer = {
       drawHead(f, a, dim);
     }
     ctx.restore();
+  },
+  hitTest(f, x, y) {
+    const actor = nearestHead(f, x, y);
+    return actor && { actor };
   },
 };

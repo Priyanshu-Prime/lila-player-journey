@@ -1,6 +1,7 @@
-import type { MatchEvent, PreparedMatch } from "../lib/match";
+import type { PreparedMatch } from "../lib/match";
 import type { Tokens } from "../lib/theme";
 import type { AppState } from "../state/store";
+import type { HoverTarget } from "../state/view";
 import type { CoordinateMapper } from "./CoordinateMapper";
 
 /** Everything a layer needs to draw one frame. Layers read state; they never write it. */
@@ -18,6 +19,6 @@ export interface Frame {
 export interface MapLayer {
   id: string;
   draw(frame: Frame): void;
-  /** Return the event under screen point (x, y), if this layer draws hoverable things. */
-  hitTest?(frame: Frame, x: number, y: number): MatchEvent | null;
+  /** Return what is under screen point (x, y), if this layer draws hoverable things. */
+  hitTest?(frame: Frame, x: number, y: number): HoverTarget | null;
 }

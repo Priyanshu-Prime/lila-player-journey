@@ -1,6 +1,7 @@
 .mapcanvas { position: absolute; inset: 0; }
 .mapcanvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .mapcanvas.zoomed canvas { cursor: grab; }
+.mapcanvas.on-marker canvas { cursor: pointer; }
 .mapcanvas.panning canvas { cursor: grabbing; }
 .mapcanvas.zoning canvas { cursor: crosshair; }
 .zoomctl { position: absolute; right: var(--s4); bottom: var(--s4); display: flex; flex-direction: column; align-items: stretch;

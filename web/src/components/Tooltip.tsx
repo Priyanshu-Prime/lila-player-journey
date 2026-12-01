@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { MARKERS } from "../lib/events";
 import { fmtClock } from "../lib/format";
+import { isAlive, posAt, statusAt } from "../lib/match";
 import { uvToWorld } from "../lib/world";
 import { useApp } from "../state/store";
 import "./Tooltip.css";
@@ -8,16 +9,20 @@ import "./Tooltip.css";
 const OFFSET = 14;   // px below-right of the pointer, so the tip never sits under the cursor
 const EDGE = 8;
 
-/** Details for the event under the pointer. Sits inside the stage, flipped back inside at the right and bottom edges. */
+/** Details for the event or player under the pointer. Sits inside the stage, flipped back inside at the right and bottom edges. */
 export function Tooltip() {
   const hover = useApp((s) => s.hover);
-  // Hide the tip when a toggle or scrub hides its event (the pointer may not move, so the hover is not re-tested).
+  // Hide the tip when a toggle or scrub hides what it points at (the pointer may not move, so the hover is not re-tested).
   const visible = useApp((s) => {
-    const e = s.hover?.event;
-    if (!e || !s.match || !s.match.events.includes(e)) return false;
+    const h = s.hover;
+    if (!h || !s.match) return false;
     const t = s.mode === "replay" ? s.t : s.match.duration;
-    return e.t <= t && s.markers[e.type] && s.show[e.actor.kind];
+    if ("actor" in h) return s.mode === "replay" && s.match.actors.includes(h.actor) && s.show[h.actor.kind] && isAlive(h.actor, t);
+    const e = h.event;
+    return s.match.events.includes(e) && e.t <= t && s.markers[e.type] && s.show[e.actor.kind];
   });
+  const t = useApp((s) => (s.hover && "actor" in s.hover ? s.t : 0));   // a player's tip follows the clock
+  const focusId = useApp((s) => s.focusId);
   const index = useApp((s) => s.index);
   const match = useApp((s) => s.match);
   const ref = useRef<HTMLDivElement>(null);
@@ -32,12 +37,23 @@ export function Tooltip() {
   }, [hover, visible]);
 
   if (!hover || !visible || !match || !index) return null;
-  const { event: e } = hover, info = index.maps[match.detail.map];
-  const { x, z } = uvToWorld(info, e.u, e.v);
+  const info = index.maps[match.detail.map];
+  const where = (u: number, v: number) => { const w = uvToWorld(info, u, v); return `x ${Math.round(w.x)}, z ${Math.round(w.z)}`; };
+  if ("actor" in hover) {
+    const a = hover.actor, [u, v] = posAt(a.path, t) ?? [0, 0];
+    return (
+      <div ref={ref} className="tip" role="tooltip" style={pos}>
+        <div><b>{a.label}</b> · {a.human ? "human" : "bot"} · {statusAt(a, t)}</div>
+        <div className="num">{fmtClock(t)} · {where(u, v)}</div>
+        <div className="hint">{focusId === a.id ? "Click to clear focus" : "Click to focus"}</div>
+      </div>
+    );
+  }
+  const e = hover.event;
   return (
     <div ref={ref} className="tip" role="tooltip" style={pos}>
       <div><b>{MARKERS[e.type].label}</b> · {e.actor.label}</div>
-      <div className="num">{fmtClock(e.t)} · x {Math.round(x)}, z {Math.round(z)}</div>
+      <div className="num">{fmtClock(e.t)} · {where(e.u, e.v)}</div>
     </div>
   );
 }

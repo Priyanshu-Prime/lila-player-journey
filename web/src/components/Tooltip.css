@@ -1,2 +1,3 @@
 .tip { position: absolute; z-index: 3; pointer-events: none; background: var(--tip-bg); border: 1px solid var(--line-2); border-radius: var(--r1); padding: 6px var(--s2); font-size: var(--fs-12); white-space: nowrap; }
 .tip .num { font-family: var(--mono); color: var(--text-3); }
+.tip .hint { color: var(--text-3); }

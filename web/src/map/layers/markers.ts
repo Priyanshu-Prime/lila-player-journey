@@ -4,7 +4,7 @@ import type { AppState } from "../../state/store";
 import { drawMarker } from "../draw";
 import type { Frame, MapLayer } from "../MapLayer";
 
-const HIT_RADIUS = 10;     // px, matches the hover ring
+export const HIT_RADIUS = 10;     // px, matches the hover ring
 const POP_S = 1.5;         // game-seconds an event "pops" after it happens
 const LOOT_ALPHA = 0.85;
 const FOCUS_DIM = 0.25;
@@ -45,7 +45,7 @@ export const markersLayer: MapLayer = {
       drawMarker(ctx, spec.shape, x, y, tk[spec.color], tk.halo, replay ? popScale(f.t - e.t) : 1);
     }
     const h = state.hover;
-    if (h && visibleEvents([h.event], state, f.t).length) {   // a toggle or scrub can hide the hovered event
+    if (h && "event" in h && visibleEvents([h.event], state, f.t).length) {   // a toggle or scrub can hide the hovered event
       const [x, y] = f.mapper.toScreen(h.event.u, h.event.v);
       ctx.globalAlpha = 1;
       ctx.strokeStyle = tk.accent;
@@ -56,6 +56,7 @@ export const markersLayer: MapLayer = {
   },
   hitTest(f, x, y) {
     if (!f.match) return null;
-    return nearestEvent(visibleEvents(f.match.events, f.state, f.t), (u, v) => f.mapper.toScreen(u, v), x, y);
+    const event = nearestEvent(visibleEvents(f.match.events, f.state, f.t), (u, v) => f.mapper.toScreen(u, v), x, y);
+    return event && { event };
   },
 };
