@@ -55,7 +55,7 @@ python scripts/audit.py   # regenerates the data audit
 
 ### Checks
 
-`npm run check` runs typecheck, lint, the 80 app tests and a production build.
+`npm run check` runs typecheck, lint, the 97 app tests and a production build.
 
 ## Environment variables
 

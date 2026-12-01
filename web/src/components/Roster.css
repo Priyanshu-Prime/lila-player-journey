@@ -11,3 +11,4 @@
 .actor.dead .nm { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--text-3); }
 .actor .flag { grid-column: 2 / 4; font-size: var(--fs-11); color: var(--bot); }
 .actor.hidden { opacity: .4; }
+.actor:disabled { cursor: default; }

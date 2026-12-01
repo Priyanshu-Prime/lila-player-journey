@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { keyToAction } from "./shortcuts";
 import { useApp } from "./store";
 
-/** Typing in a form control must not trigger shortcuts. The scrubber is the exception for Space only. */
+/** Typing in a form control must not trigger shortcuts. Esc always works; on the scrubber, Space does too. */
 function isTyping(el: EventTarget | null, key: string): boolean {
-  if (!(el instanceof HTMLElement)) return false;
+  if (!(el instanceof HTMLElement) || key === "Escape") return false;
   if (el instanceof HTMLInputElement && el.type === "range") return key !== " ";  // arrows move the slider natively
   return el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement;
 }

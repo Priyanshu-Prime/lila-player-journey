@@ -41,3 +41,21 @@ describe("filters slice", () => {
     expect(useApp.getState().matchSort).toBe("longest");
   });
 });
+
+describe("focus and zone drafts", () => {
+  it("hiding the focused actor's kind drops the focus; hiding the other kind keeps it", () => {
+    const actors = [{ id: "h", kind: "human" }, { id: "b", kind: "bot" }];
+    useApp.setState({ match: { actors } as never, focusId: "h", show: { human: true, bot: true } });
+    useApp.getState().toggleActorKind("bot");
+    expect(useApp.getState().focusId).toBe("h");
+    useApp.getState().toggleActorKind("human");
+    expect(useApp.getState().focusId).toBeNull();
+    useApp.setState({ match: null, show: { human: true, bot: true } });
+  });
+
+  it("leaving zone mode cancels the rectangle being dragged", () => {
+    useApp.setState({ zoning: true, draftZone: { u0: 0, v0: 0, u1: 0.5, v1: 0.5 } });
+    useApp.getState().setZoning(false);
+    expect(useApp.getState().draftZone).toBeNull();
+  });
+});

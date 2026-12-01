@@ -116,6 +116,8 @@ export function MapCanvas() {
       for (let i = LAYERS.length - 1; i >= 0 && !hit; i--) hit = LAYERS[i].hitTest?.(f, x, y) ?? null;
       if (hit !== s.hover?.event || (hit && (s.hover?.x !== x || s.hover?.y !== y))) s.setHover(hit ? { event: hit, x, y } : null);
     };
+    // Esc or Z while dragging a zone leaves zone mode: forget the drag so releasing doesn't create a zone.
+    const unsubZoning = useApp.subscribe((s, prev) => { if (prev.zoning && !s.zoning) drag = null; });
     const onEnd = (e: PointerEvent) => {
       pointers.delete(e.pointerId);
       if (pointers.size < 2) pinch = null;
@@ -171,6 +173,7 @@ export function MapCanvas() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       unsub();
+      unsubZoning();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onEnd);

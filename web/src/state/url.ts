@@ -63,7 +63,11 @@ export function serialize(s: UrlState): string {
   if (s.mode !== "replay") add("mode", s.mode);
   if (s.heatKind !== DEFAULT_HEAT) add("heat", s.heatKind);
   if (!s.playing && s.t > 0) add("t", String(Math.floor(s.t)));  // while playing, t changes every frame and is not worth sharing
-  if (s.zone) add("zone", [s.zone.u0, s.zone.v0, s.zone.u1, s.zone.v1].map((x) => x.toFixed(4)).join(","));
+  if (s.zone) {
+    // Round outward, so a zone just over the minimum size never shrinks below it in its own link.
+    const down = (x: number) => (Math.floor(x * 1e4) / 1e4).toFixed(4), up = (x: number) => (Math.ceil(x * 1e4) / 1e4).toFixed(4);
+    add("zone", [down(s.zone.u0), down(s.zone.v0), up(s.zone.u1), up(s.zone.v1)].join(","));
+  }
   const hide = ACTOR_KINDS.filter((k) => !s.show[k]);
   if (hide.length) add("hide", hide.join(","));
   const off = MARKER_ORDER.filter((m) => !s.markers[m]);
@@ -88,7 +92,13 @@ export function useUrlSync(): void {
       history.replaceState(null, "", hash || location.pathname + location.search);
     };
     const schedule = () => { clearTimeout(timer); timer = setTimeout(write, DEBOUNCE_MS); };
-    const onHashChange = () => useApp.setState(parse(location.hash));
+    // A pasted link or Back/Forward: apply it like a fresh selection. A different match starts unfocused and
+    // its old drawing is dropped at once; the same match only clamps the time to its length.
+    const onHashChange = () => {
+      const next = parse(location.hash), s = useApp.getState();
+      if (next.matchId !== s.matchId) useApp.setState({ ...next, focusId: null, match: null });
+      else useApp.setState({ ...next, t: s.match ? Math.min(next.t, s.match.duration) : next.t });
+    };
     const unsubscribe = useApp.subscribe(schedule);
     window.addEventListener("hashchange", onHashChange);
     schedule();

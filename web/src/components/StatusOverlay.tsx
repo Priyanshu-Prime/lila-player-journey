@@ -5,13 +5,12 @@ import { MAP_LABELS } from "../lib/schema";
 import { useApp } from "../state/store";
 import "./StatusOverlay.css";
 
-/** Picks the right retry for whatever failed. loadHeat does not clear a stale error, so do it here. */
+/** Only the index and the match report errors here (heat failures retry from the heat panel). */
 function retry() {
   const s = useApp.getState();
   if (!s.index) return void s.loadIndex();
-  if (s.matchStatus === "error" && s.matchId) return void s.loadMatch(s.matchId);
+  if (s.matchId) return void s.loadMatch(s.matchId);
   useApp.setState({ error: null });
-  void s.loadHeat(s.map);
 }
 
 /** Everything that is not "ready": loading skeleton, errors, empty filter results. Renders nothing when all is well. */

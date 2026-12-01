@@ -7,7 +7,11 @@ import { MarkerSwatch } from "./Swatch";
 import "./ZoneCard.css";
 
 const DASH = "—";
-const pct = (f: number, digits = 0) => `${(100 * f).toFixed(digits)}%`;
+/** A share as a percent; a non-zero share too small to show reads "<0.1%", never "0.0%". */
+const pct = (f: number, digits = 1) => {
+  const s = (100 * f).toFixed(digits);
+  return f > 0 && Number(s) === 0 ? `<${(10 ** -digits).toFixed(digits)}%` : `${s}%`;
+};
 
 function Row({ icon, label, match, all }: { icon: ReactNode; label: string; match: ReactNode; all: ReactNode }) {
   return <>
@@ -29,6 +33,7 @@ export function ZoneCard() {
   const days = useApp((s) => s.days);
   const index = useApp((s) => s.index);
   const heat = useApp((s) => s.heat[s.map]);
+  const heatFailed = useApp((s) => s.heatStatus[s.map] === "error");
 
   const loadHeat = useApp((s) => s.loadHeat);
   const hasZone = zone !== null;
@@ -58,16 +63,19 @@ export function ZoneCard() {
         <span />
         <span className="h">Match</span>
         <span className="h">All {matchCount ?? DASH}</span>
-        <Row icon={<Clock aria-hidden="true" />} label="Time spent" match={m ? pct(m.timeShare) : DASH} all={share === null ? DASH : pct(share, 1)} />
+        <Row icon={<Clock aria-hidden="true" />} label="Time spent" match={m && (show.human || show.bot) ? pct(m.timeShare) : DASH} all={share === null ? DASH : pct(share)} />
         <Row icon={swatch("bot_died")} label="Bots died" match={m?.botDied ?? DASH} all={g?.kills.inside ?? DASH} />
         <Row icon={swatch("killed_by_bot")} label="Human deaths" match={m?.humanDeaths ?? DASH} all={g?.deaths.inside ?? DASH} />
         <Row icon={swatch("storm")} label="Storm deaths" match={m?.storm ?? DASH}
-          all={g ? <>{g.storm.inside}<span className="dim">/{g.storm.total}</span></> : DASH} />
+          all={g ? <span title={`${g.storm.inside} of the ${g.storm.total} storm deaths on this map`}>{g.storm.inside}<span className="dim">/{g.storm.total}</span></span> : DASH} />
         <Row icon={swatch("loot")} label="Loot" match={m?.loot ?? DASH} all={g?.loot.inside ?? DASH} />
       </div>
       <p>
-        Covers <b className="num">{pct(zoneArea, 1)}</b> of the map
-        {share !== null && lift ? <> and gets <b className="num">{pct(share, 1)}</b> of all movement: <b>{lift.text}</b> than average.</> : <>. Movement totals are loading.</>}
+        Covers <b className="num">{pct(zoneArea)}</b> of the map
+        {share !== null && lift ? <> and gets <b className="num">{pct(share)}</b> of all movement: <b>{lift.text}</b> than average.</>
+          : traffic ? <>. Show humans or bots to compare its movement.</>
+          : heatFailed ? <>. Movement totals failed to load. <button className="linkbtn" onClick={() => void loadHeat(map)}>Retry</button></>
+          : <>. Movement totals are loading.</>}
       </p>
     </aside>
   );

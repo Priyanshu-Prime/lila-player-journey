@@ -15,9 +15,11 @@ function legacyCopy(text: string): boolean {
   ta.value = text;
   ta.setAttribute("readonly", "");
   ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+  const back = document.activeElement as HTMLElement | null;   // selecting moves focus; give it back afterwards
   document.body.appendChild(ta);
   ta.select();
-  try { return document.execCommand("copy"); } catch { return false; } finally { ta.remove(); }
+  ta.setSelectionRange(0, text.length);   // iOS ignores select() on a readonly field
+  try { return document.execCommand("copy"); } catch { return false; } finally { ta.remove(); back?.focus(); }
 }
 
 /** Copies the current URL; the label confirms for a moment so the click never feels silent. */

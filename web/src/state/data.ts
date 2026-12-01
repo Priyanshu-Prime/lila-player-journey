@@ -22,8 +22,9 @@ export interface DataSlice {
   match: PreparedMatch | null;
   matchStatus: LoadStatus;
   heat: Partial<Record<MapId, HeatmapFile>>;
-  heatStatus: LoadStatus;
-  /** Message naming the file that failed, shown with a Retry button. */
+  /** Per map, so a late reply for one map never marks another as loaded. Heat failures stay in the heat panel. */
+  heatStatus: Partial<Record<MapId, LoadStatus>>;
+  /** Index or match failure: message naming the file, shown over the map with a Retry button. */
   error: string | null;
   loadIndex(): Promise<void>;
   loadMatch(id: string): Promise<void>;
@@ -36,7 +37,7 @@ export const createDataSlice = (repo: DataRepository): StateCreator<AppState, []
   match: null,
   matchStatus: "idle",
   heat: {},
-  heatStatus: "idle",
+  heatStatus: {},
   error: null,
 
   async loadIndex() {
@@ -53,18 +54,21 @@ export const createDataSlice = (repo: DataRepository): StateCreator<AppState, []
 
   async loadMatch(id) {
     // A link with a time keeps it; otherwise open on the finished match, so the whole journey is on screen.
-    const openAt = (duration: number) => (get().t > 0 ? Math.min(get().t, duration) : duration);
+    // The intent is read now, not when the file arrives, so input during the load cannot change where it opens.
+    const linkT = get().t;
+    const openAt = (duration: number) => (linkT > 0 ? Math.min(linkT, duration) : duration);
     const loaded = get().match;
-    if (loaded?.detail.id === id) {   // e.g. A -> B -> back to A before B arrived: A is still drawn, just settle the state
-      set({ matchStatus: "ready", t: openAt(loaded.duration) });
+    if (loaded?.detail.id === id) {   // already drawn (e.g. an effect re-ran): just settle the state
+      set({ matchStatus: "ready", t: openAt(loaded.duration), error: null });
       return;
     }
-    set({ matchStatus: "loading", error: null });
+    // Drop the previous match so it never shows under the new selection (or on another map's image) while loading.
+    set({ match: null, matchStatus: "loading", playing: false, error: null });
     try {
       const detail = await repo.getMatch(id);
       if (get().matchId !== id) return;  // the user picked another match meanwhile
       const match = prepareMatch(detail);
-      set({ match, matchStatus: "ready", t: openAt(match.duration), error: null });
+      set({ match, matchStatus: "ready", t: openAt(match.duration), playing: false, error: null });
     } catch (e) {
       if (get().matchId !== id) return;  // a failure for a match nobody is looking at any more must not cover the current one
       set({ matchStatus: "error", error: (e as Error).message });
@@ -72,13 +76,14 @@ export const createDataSlice = (repo: DataRepository): StateCreator<AppState, []
   },
 
   async loadHeat(map) {
-    if (get().heat[map]) return;
-    set({ heatStatus: "loading" });
+    if (get().heat[map] || get().heatStatus[map] === "loading") return;
+    const status = (st: LoadStatus) => set({ heatStatus: { ...get().heatStatus, [map]: st } });
+    status("loading");
     try {
       const file = await repo.getHeatmap(map);
-      set({ heat: { ...get().heat, [map]: file }, heatStatus: "ready" });
-    } catch (e) {
-      set({ heatStatus: "error", error: (e as Error).message });
+      set({ heat: { ...get().heat, [map]: file }, heatStatus: { ...get().heatStatus, [map]: "ready" } });
+    } catch {
+      status("error");   // shown with a Retry in the heat panel and zone card; the map itself still works
     }
   },
 });

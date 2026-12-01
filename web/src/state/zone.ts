@@ -29,5 +29,5 @@ export const createZoneSlice: StateCreator<AppState, [], [], ZoneSlice> = (set) 
   zoning: false,
   setZone: (z) => set({ zone: z ? normaliseZone(z) : null }),
   setDraftZone: (draftZone) => set({ draftZone }),
-  setZoning: (zoning) => set({ zoning }),
+  setZoning: (zoning) => set(zoning ? { zoning } : { zoning, draftZone: null }),  // leaving zone mode cancels a drag in progress
 });

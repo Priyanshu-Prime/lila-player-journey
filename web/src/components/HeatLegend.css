@@ -6,3 +6,4 @@
 .heat-slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 .heat-slider output { font-size: var(--fs-11); color: var(--text-3); }
 .heat-ramp.sparse { background: linear-gradient(90deg, color-mix(in srgb, var(--heat-c) 40%, transparent), var(--heat-c)); }
+.heat-ramp.pending { background: var(--line); }

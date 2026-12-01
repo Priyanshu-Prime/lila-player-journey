@@ -34,14 +34,19 @@ export const createFiltersSlice: StateCreator<AppState, [], [], FiltersSlice> = 
   mode: "replay",
   matchSort: "tracked",
 
-  setMap: (map) => set({ map, matchId: null, match: null, zone: null, t: 0, playing: false }),
+  setMap: (map) => set({ map, matchId: null, match: null, matchStatus: "idle", error: null, zone: null, t: 0, playing: false, focusId: null }),
   toggleDay: (day) => {
     const days = get().days;
     set({ days: days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort() });
   },
   setDays: (days) => set({ days: [...days].sort() }),
   selectMatch: (id) => set({ matchId: id, t: 0, playing: false, focusId: null }),
-  toggleActorKind: (kind) => set({ show: { ...get().show, [kind]: !get().show[kind] } }),
+  toggleActorKind: (kind) => {
+    const s = get();
+    const focusedKind = s.match?.actors.find((a) => a.id === s.focusId)?.kind;
+    // Hiding the focused actor would leave a dimmed map with nothing in focus, so drop the focus too.
+    set({ show: { ...s.show, [kind]: !s.show[kind] }, ...(s.show[kind] && focusedKind === kind ? { focusId: null } : {}) });
+  },
   toggleMarker: (type) => set({ markers: { ...get().markers, [type]: !get().markers[type] } }),
   setMode: (mode) => set({ mode, playing: mode === "heat" ? false : get().playing }),
   setMatchSort: (matchSort) => set({ matchSort }),

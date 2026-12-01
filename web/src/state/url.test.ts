@@ -70,3 +70,14 @@ describe("readUrlState", () => {
     expect(readUrlState().map).toBe("Lockdown");
   });
 });
+
+describe("zone in links", () => {
+  it("rounds outward, so a zone just over the minimum survives its own link", () => {
+    const zone = { u0: 0.21740, v0: 0.3, u1: 0.22745, v1: 0.31005 };
+    const back = parse(serialize({ ...base, zone })).zone!;
+    expect(back.u1 - back.u0).toBeGreaterThanOrEqual(0.01);
+    expect(back.v1 - back.v0).toBeGreaterThanOrEqual(0.01);
+    expect(back.u0).toBeLessThanOrEqual(zone.u0);
+    expect(back.u1).toBeGreaterThanOrEqual(zone.u1);
+  });
+});

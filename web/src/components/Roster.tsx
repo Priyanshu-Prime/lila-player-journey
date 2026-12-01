@@ -27,7 +27,7 @@ function ActorRow({ actor, t }: { actor: Actor; t: number }) {
   const hidden = useApp((s) => !s.show[actor.kind]);   // hidden by the Humans/Bots toggle: listed, but greyed
   const dead = actor.deathT !== null && t >= actor.deathT;
   return (
-    <button className={`actor${dead ? " dead" : ""}${hidden ? " hidden" : ""}`} title={hidden ? "Hidden by the actor filter" : undefined} aria-pressed={focused} onClick={() => setFocus(actor.id)}>
+    <button className={`actor${dead ? " dead" : ""}${hidden ? " hidden" : ""}`} title={hidden ? "Hidden by the actor filter" : undefined} disabled={hidden} aria-pressed={focused} onClick={() => setFocus(actor.id)}>
       <ActorIcon human={actor.human} />
       <span className="nm" title={actor.id}>{actor.label}</span>
       <span className="st">{statusAt(actor, t)}{dead ? ` ${fmtClock(actor.deathT!)}` : ""}</span>
