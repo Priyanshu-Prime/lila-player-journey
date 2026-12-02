@@ -4,7 +4,7 @@ A browser tool for Level Designers that shows how players move, fight, loot and 
 using 5 days of telemetry (Feb 10 to 14, 2026: 796 matches, 89,104 events).
 
 - **Live app:** https://recon-lila.vercel.app/ (no login, works in any modern browser)
-- **Walkthrough video:** _added after recording_
+- **Walkthrough video:** [Drive Link](https://drive.google.com/file/d/1RyF-tGjzKPedX1rcMZWXANusOIX1g2JE/view?usp=sharing)
 - **Docs:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it works, coordinate mapping, trade-offs) · [INSIGHTS.md](INSIGHTS.md) (three findings) ·
   [docs/DATA_AUDIT.md](docs/DATA_AUDIT.md) (where the data differs from its README)
 
